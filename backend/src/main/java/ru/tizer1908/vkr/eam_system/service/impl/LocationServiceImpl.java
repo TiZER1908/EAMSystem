@@ -35,7 +35,6 @@ public class LocationServiceImpl implements LocationService {
 	        Location parent = repository.findById(dto.getParentLocationId())
 	                .orElseThrow(() -> new RuntimeException("Родительская локация не найдена"));
 	        location.setParentLocation(parent);
-		location.setDescription(dto.getDescription());
 		} else {
 	        location.setParentLocation(null);
 	    }
@@ -46,7 +45,7 @@ public class LocationServiceImpl implements LocationService {
 	@Override
 	public Location updateLocation(Long id, LocationDto dto) {
 		Location location = repository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Тип оборудования не найден"));
+				.orElseThrow(() -> new RuntimeException("Локация не найдена"));
 		
 		location.setName(dto.getName());
 		location.setDescription(dto.getDescription());

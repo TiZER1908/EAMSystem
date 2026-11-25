@@ -16,7 +16,7 @@ export const sparePartService = {
 
     await new Promise((r) => setTimeout(r, 300))
 
-    let filtered = MOCK_SPARE_PARTS.filter((sp) => !sp.isDeleted)
+    let filtered = MOCK_SPARE_PARTS
 
     if (filter.search) {
       const s = filter.search.toLowerCase()
@@ -58,7 +58,7 @@ export const sparePartService = {
     // return data
 
     await new Promise((r) => setTimeout(r, 200))
-    const sp = MOCK_SPARE_PARTS.find((s) => s.id === id && !s.isDeleted)
+    const sp = MOCK_SPARE_PARTS.find((s) => s.id === id)
     if (!sp) throw new Error('SparePart not found')
 
     const category = MOCK_SPARE_PART_CATEGORIES.find((c) => c.id === sp.categoryId)
@@ -79,18 +79,16 @@ export const sparePartService = {
     await new Promise((r) => setTimeout(r, 200))
 
     const usage: { workOrderId: number; date: string; quantity: number }[] = []
-    MOCK_WORK_ORDER_SPARE_PARTS.filter((sp) => sp.sparePartId === id && !sp.isDeleted).forEach(
-      (sp) => {
-        const wo = MOCK_WORK_ORDERS.find((w) => w.id === sp.workOrderId)
-        if (wo) {
-          usage.push({
-            workOrderId: wo.id,
-            date: wo.createdAt,
-            quantity: sp.actualQuantity || sp.plannedQuantity || 0,
-          })
-        }
-      },
-    )
+    MOCK_WORK_ORDER_SPARE_PARTS.filter((sp) => sp.sparePartId === id).forEach((sp) => {
+      const wo = MOCK_WORK_ORDERS.find((w) => w.id === sp.workOrderId)
+      if (wo) {
+        usage.push({
+          workOrderId: wo.id,
+          date: wo.createdAt,
+          quantity: sp.actualQuantity || sp.plannedQuantity || 0,
+        })
+      }
+    })
 
     return usage
   },

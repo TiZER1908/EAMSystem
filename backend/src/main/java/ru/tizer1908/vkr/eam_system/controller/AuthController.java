@@ -16,7 +16,9 @@ import org.springframework.web.server.ResponseStatusException;
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.eam_system.dto.LoginRequest;
 import ru.tizer1908.vkr.eam_system.dto.LoginResponse;
+import ru.tizer1908.vkr.eam_system.model.User;
 import ru.tizer1908.vkr.eam_system.security.JwtService;
+import ru.tizer1908.vkr.eam_system.service.UserService;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -26,6 +28,7 @@ public class AuthController {
 	
 	private final AuthenticationManager authenticationManager;
 	private final JwtService jwtService;
+	private final UserService userService;
 	
 	@PostMapping("/login")
 	public LoginResponse login(@RequestBody LoginRequest request) {
@@ -33,7 +36,8 @@ public class AuthController {
 		Authentication authentication = authenticationManager.authenticate(
 			new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 		UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-		String token = jwtService.generateToken(userDetails);
+		User user = userService.findByUsername(userDetails.getUsername());      
+		String token = jwtService.generateToken(userDetails, user);
 		return new LoginResponse(token);
 		} catch (AuthenticationException e) {
 	        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Неверный логин или пароль");

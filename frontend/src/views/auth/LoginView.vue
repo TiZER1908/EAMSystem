@@ -55,10 +55,13 @@ async function handleLogin() {
     const decoded = parseJwt(token)
     const role = decoded?.role || decoded?.roles?.[0] || 'REQUESTER'
     const userName = decoded?.sub || username.value
+    const fullName = [decoded?.lastName, decoded?.firstName, decoded?.middleName]
+      .filter(Boolean)
+      .join(' ')
 
     authStore.setAuth(token, {
       username: userName,
-      fullName: userName,
+      fullName: fullName || userName,
       role: role.replace('ROLE_', ''),
     })
 

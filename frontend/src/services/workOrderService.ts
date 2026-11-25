@@ -16,7 +16,7 @@ export const workOrderService = {
     // return api.get('/work-orders', { params: filter })
     await new Promise((r) => setTimeout(r, 300))
 
-    let filtered = MOCK_WORK_ORDERS.filter((wo) => !wo.isDeleted)
+    let filtered = MOCK_WORK_ORDERS
 
     if (filter.technicianId) {
       filtered = filtered.filter((wo) => wo.technicianId === filter.technicianId)
@@ -97,7 +97,7 @@ export const workOrderService = {
     // return data
 
     await new Promise((r) => setTimeout(r, 200))
-    const wo = MOCK_WORK_ORDERS.find((w) => w.id === id && !w.isDeleted)
+    const wo = MOCK_WORK_ORDERS.find((w) => w.id === id)
     if (!wo) throw new Error('WorkOrder not found')
 
     const asset = MOCK_ASSETS.find((a) => a.id === wo.assetId)
@@ -105,17 +105,17 @@ export const workOrderService = {
     const tech = wo.technicianId ? MOCK_USERS.find((u) => u.id === wo.technicianId) : null
     const req = wo.requestId ? MOCK_REQUESTS.find((r) => r.id === wo.requestId) : null
 
-    const tasks = MOCK_WORK_ORDER_TASKS.filter((t) => t.workOrderId === id && !t.isDeleted)
+    const tasks = MOCK_WORK_ORDER_TASKS.filter((t) => t.workOrderId === id)
 
-    const spareParts = MOCK_WORK_ORDER_SPARE_PARTS.filter(
-      (sp) => sp.workOrderId === id && !sp.isDeleted,
-    ).map((sp) => {
-      const part = MOCK_SPARE_PARTS.find((p) => p.id === sp.sparePartId)
-      return {
-        ...sp,
-        sparePartName: part ? `${part.name} (${part.article})` : 'Неизвестно',
-      }
-    })
+    const spareParts = MOCK_WORK_ORDER_SPARE_PARTS.filter((sp) => sp.workOrderId === id).map(
+      (sp) => {
+        const part = MOCK_SPARE_PARTS.find((p) => p.id === sp.sparePartId)
+        return {
+          ...sp,
+          sparePartName: part ? `${part.name} (${part.article})` : 'Неизвестно',
+        }
+      },
+    )
 
     return {
       ...wo,

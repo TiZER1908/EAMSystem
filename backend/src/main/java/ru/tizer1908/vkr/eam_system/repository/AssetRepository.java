@@ -1,0 +1,23 @@
+package ru.tizer1908.vkr.eam_system.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import ru.tizer1908.vkr.eam_system.model.Asset;
+
+@Repository
+public interface AssetRepository extends JpaRepository<Asset, Long>  {
+	
+	@EntityGraph(attributePaths = {"assetType", "location", "responsibleUser"})
+	@Query("SELECT a FROM Asset a")
+	List<Asset> findAllWithDetails();
+	
+	@EntityGraph(attributePaths = {"assetType", "location", "responsibleUser"})
+	@Query("SELECT a FROM Asset a WHERE a.id = :id")
+	Optional<Asset> findByIdWithDetails(Long id);
+}
