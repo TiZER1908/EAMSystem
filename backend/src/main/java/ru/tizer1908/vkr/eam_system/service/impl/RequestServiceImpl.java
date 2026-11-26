@@ -106,19 +106,8 @@ public class RequestServiceImpl implements RequestService {
 	public RequestDto updateRequest(Long id, RequestDto dto) {
 		Request request = requestRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Заявка не найдена"));
-		request.setDescription(dto.getDescription());
-		request.setPriority(dto.getPriority());
 		request.setStatus(dto.getStatus());
 		request.setRejectionReason(dto.getRejectionReason());
-		
-		if (dto.getAssetId() != null) {
-			Asset asset = assetRepository.findById(dto.getAssetId())
-					.orElseThrow(() -> new ResourceNotFoundException("Актив не найден"));
-			request.setAsset(asset);
-		}
-		else {
-			throw new ValidationException("assetId обязателен");
-		}
 		return RequestMapper.toDto(requestRepository.save(request));
 	}
 
