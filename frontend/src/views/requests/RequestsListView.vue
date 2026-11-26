@@ -62,6 +62,11 @@ watch(statusFilter, () => {
   loadRequests()
 })
 
+watch(priorityFilter, () => {
+  page.value = 1
+  loadRequests()
+})
+
 watch(page, () => {
   loadRequests()
 })
@@ -113,7 +118,6 @@ function formatDate(dateStr: string): string {
 
 <template>
   <div class="requests">
-    <!-- Заголовок и кнопка создания -->
     <div class="requests__header">
       <div>
         <h1 class="requests__title">Заявки</h1>
@@ -156,7 +160,7 @@ function formatDate(dateStr: string): string {
         <select v-model="priorityFilter" class="filter-select">
           <option value="ALL">Все</option>
           <option value="LOW">Низкий</option>
-          <option value="NORMAL">Нормальный</option>
+          <option value="NORMAL">Обычный</option>
           <option value="HIGH">Высокий</option>
           <option value="CRITICAL">Критический</option>
         </select>
