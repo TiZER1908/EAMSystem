@@ -1,10 +1,7 @@
 package ru.tizer1908.vkr.eam_system.controller;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -18,8 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.eam_system.dto.AssetDto;
-import ru.tizer1908.vkr.eam_system.dto.AssetFilterDto;
-import ru.tizer1908.vkr.eam_system.dto.AssetViewDto;
+import ru.tizer1908.vkr.eam_system.dto.filter.AssetFilterDto;
+import ru.tizer1908.vkr.eam_system.dto.view.AssetViewDto;
 import ru.tizer1908.vkr.eam_system.service.AssetService;
 
 @RestController
@@ -31,7 +28,7 @@ public class AssetController {
 	
 	@GetMapping
 	public Page<AssetViewDto> getAssets(@ModelAttribute AssetFilterDto filter) {
-	    return assetService.getAssets(filter);
+	    return assetService.getAllAssets(filter);
 	}
 	
 	@ResponseStatus(HttpStatus.CREATED)

@@ -1,4 +1,4 @@
-package ru.tizer1908.vkr.eam_system.dto;
+package ru.tizer1908.vkr.eam_system.dto.view;
 
 import lombok.Data;
 

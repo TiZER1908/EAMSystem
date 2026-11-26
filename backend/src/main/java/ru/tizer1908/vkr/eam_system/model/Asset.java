@@ -21,6 +21,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import ru.tizer1908.vkr.eam_system.model.enums.AssetStatus;
 
 @Entity
 @Table(name = "assets")
@@ -62,7 +63,7 @@ public class Asset extends BaseEntity{
 	private User responsibleUser;
 	
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false,length = 20)
+	@Column(nullable = false, length = 20)
 	private AssetStatus status;
 	
 	@CreationTimestamp

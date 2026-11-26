@@ -3,8 +3,8 @@ package ru.tizer1908.vkr.eam_system.dto;
 import java.time.LocalDateTime;
 
 import lombok.Data;
-import ru.tizer1908.vkr.eam_system.model.UserRole;
-import ru.tizer1908.vkr.eam_system.model.UserStatus;
+import ru.tizer1908.vkr.eam_system.model.enums.UserRole;
+import ru.tizer1908.vkr.eam_system.model.enums.UserStatus;
 
 @Data
 public class UserDto {

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.eam_system.dto.LocationDto;
-import ru.tizer1908.vkr.eam_system.dto.LocationViewDto;
+import ru.tizer1908.vkr.eam_system.dto.view.LocationViewDto;
 import ru.tizer1908.vkr.eam_system.model.Location;
 import ru.tizer1908.vkr.eam_system.repository.LocationRepository;
 import ru.tizer1908.vkr.eam_system.service.LocationService;

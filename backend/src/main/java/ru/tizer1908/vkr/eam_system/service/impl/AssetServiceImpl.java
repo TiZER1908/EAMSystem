@@ -8,16 +8,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.eam_system.dto.AssetDto;
-import ru.tizer1908.vkr.eam_system.dto.AssetFilterDto;
-import ru.tizer1908.vkr.eam_system.dto.AssetViewDto;
+import ru.tizer1908.vkr.eam_system.dto.filter.AssetFilterDto;
+import ru.tizer1908.vkr.eam_system.dto.view.AssetViewDto;
 import ru.tizer1908.vkr.eam_system.exception.ResourceNotFoundException;
 import ru.tizer1908.vkr.eam_system.exception.ValidationException;
 import ru.tizer1908.vkr.eam_system.mapper.AssetMapper;
 import ru.tizer1908.vkr.eam_system.model.Asset;
-import ru.tizer1908.vkr.eam_system.model.AssetStatus;
 import ru.tizer1908.vkr.eam_system.model.AssetType;
 import ru.tizer1908.vkr.eam_system.model.Location;
 import ru.tizer1908.vkr.eam_system.model.User;
+import ru.tizer1908.vkr.eam_system.model.enums.AssetStatus;
 import ru.tizer1908.vkr.eam_system.repository.AssetRepository;
 import ru.tizer1908.vkr.eam_system.repository.AssetTypeRepository;
 import ru.tizer1908.vkr.eam_system.repository.LocationRepository;
@@ -33,18 +33,16 @@ public class AssetServiceImpl implements AssetService{
 	private final AssetTypeRepository assetTypeRepository;
 	private final UserRepository userRepository;
 	
-	private final AssetMapper assetMapper;
-	
 	@Override
 	@Transactional(readOnly = true)
 	public List<AssetViewDto> getAllAssets() {
 		return assetRepository.findAllWithDetails().stream()
-				.map(assetMapper::toViewDto).toList();
+				.map(AssetMapper::toViewDto).toList();
 	}
 	
 	@Override
 	@Transactional(readOnly = true)
-	public Page<AssetViewDto> getAssets(AssetFilterDto filter) {
+	public Page<AssetViewDto> getAllAssets(AssetFilterDto filter) {
 		int pageNumber = (filter.getPage() > 0)	? filter.getPage() - 1 : 0;
 	    int pageSize = (filter.getSize() > 0) ? filter.getSize() : 20;
 	    Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by("name").ascending());
@@ -60,14 +58,14 @@ public class AssetServiceImpl implements AssetService{
 	            ? filter.getSearch().trim()	: "";
 	    Page<Asset> assetsPage = assetRepository.findAllWithFilters(search, status, pageable);
 	    
-		return assetsPage.map(assetMapper::toViewDto);
+		return assetsPage.map(AssetMapper::toViewDto);
 	}
 
 
 	@Override
 	@Transactional(readOnly = true)
 	public AssetViewDto findById(Long id) {
-		return assetMapper.toViewDto(assetRepository.findByIdWithDetails(id)
+		return AssetMapper.toViewDto(assetRepository.findByIdWithDetails(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Актив не найден")));
 	}
 
@@ -108,7 +106,7 @@ public class AssetServiceImpl implements AssetService{
 		else {
 			asset.setResponsibleUser(null);
 		}
-		return assetMapper.toDto(assetRepository.save(asset));
+		return AssetMapper.toDto(assetRepository.save(asset));
 	}
 
 	@Override
@@ -149,7 +147,7 @@ public class AssetServiceImpl implements AssetService{
 		else {
 			asset.setResponsibleUser(null);
 		}
-		return assetMapper.toDto(assetRepository.save(asset));
+		return AssetMapper.toDto(assetRepository.save(asset));
 	}
 
 	@Override

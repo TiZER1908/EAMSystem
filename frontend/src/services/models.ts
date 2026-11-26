@@ -206,6 +206,7 @@ export interface AssetFilter {
 export interface RequestFilter {
   search: string
   status: RequestStatus | 'ALL'
+  priority: RequestPriority | 'ALL'
   authorId?: number
   page: number
   size: number

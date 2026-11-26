@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import lombok.Data;
-import ru.tizer1908.vkr.eam_system.model.AssetStatus;
+import ru.tizer1908.vkr.eam_system.model.enums.AssetStatus;
 
 @Data
 public class AssetDto {

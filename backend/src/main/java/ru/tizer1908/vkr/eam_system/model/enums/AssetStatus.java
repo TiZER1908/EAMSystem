@@ -1,4 +1,4 @@
-package ru.tizer1908.vkr.eam_system.model;
+package ru.tizer1908.vkr.eam_system.model.enums;
 
 public enum AssetStatus {
 	ACTIVE,

@@ -12,6 +12,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import ru.tizer1908.vkr.eam_system.model.enums.UserRole;
+import ru.tizer1908.vkr.eam_system.model.enums.UserStatus;
 
 @Entity
 @Table(name = "users")

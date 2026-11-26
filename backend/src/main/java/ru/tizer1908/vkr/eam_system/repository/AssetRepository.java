@@ -12,7 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import ru.tizer1908.vkr.eam_system.model.Asset;
-import ru.tizer1908.vkr.eam_system.model.AssetStatus;
+import ru.tizer1908.vkr.eam_system.model.enums.AssetStatus;
 
 @Repository
 public interface AssetRepository extends JpaRepository<Asset, Long>  {
@@ -23,8 +23,9 @@ public interface AssetRepository extends JpaRepository<Asset, Long>  {
 	
 	@EntityGraph(attributePaths = {"assetType", "location", "responsibleUser"})
 	@Query("SELECT a FROM Asset a WHERE " +
-		       "(:search IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', COALESCE(:search, ''), '%')) " +
-		       " OR LOWER(a.inventoryNumber) LIKE LOWER(CONCAT('%', COALESCE(:search, ''), '%'))) " +
+			"(:search IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', :search, '%')) " +
+		       " OR LOWER(a.inventoryNumber) LIKE LOWER(CONCAT('%', :search, '%')) " +
+		       " OR LOWER(a.serialNumber) LIKE LOWER(CONCAT('%', :search, '%'))) " +
 		       "AND (:status IS NULL OR a.status = :status)")
 	Page<Asset> findAllWithFilters(@Param("search") String search,
 	                               @Param("status") AssetStatus status,
@@ -32,5 +33,5 @@ public interface AssetRepository extends JpaRepository<Asset, Long>  {
 	
 	@EntityGraph(attributePaths = {"assetType", "location", "responsibleUser"})
 	@Query("SELECT a FROM Asset a WHERE a.id = :id")
-	Optional<Asset> findByIdWithDetails(Long id);
+	Optional<Asset> findByIdWithDetails(@Param("id") Long id);
 }
