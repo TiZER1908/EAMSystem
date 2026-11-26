@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { assetService } from '@/services/assetService'
 import type { AssetView, RequestPriority } from '@/services/models'
+import { requestService } from '@/services/requestService'
 
 import IconBack from '@/assets/icons/logout.svg?component'
 import IconUpload from '@/assets/icons/upload.svg?component'
@@ -71,7 +72,11 @@ async function handleSave() {
 
   saving.value = true
   try {
-    await new Promise((r) => setTimeout(r, 500))
+    await requestService.createRequest({
+      assetId: form.value.assetId,
+      description: form.value.description,
+      priority: form.value.priority,
+    })
     alert('Заявка успешно создана!')
     router.push('/requests')
   } catch {

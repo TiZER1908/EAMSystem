@@ -20,6 +20,7 @@ const loading = ref(true)
 
 const search = ref('')
 const statusFilter = ref<RequestStatus | 'ALL'>('ALL')
+const priorityFilter = ref<RequestPriority | 'ALL'>('ALL')
 const page = ref(1)
 const size = ref(10)
 
@@ -31,6 +32,7 @@ async function loadRequests() {
     const result = await requestService.getRequests({
       search: search.value,
       status: statusFilter.value,
+      priority: priorityFilter.value,
       authorId: currentUserId,
       page: page.value,
       size: size.value,
@@ -146,6 +148,17 @@ function formatDate(dateStr: string): string {
           <option value="CLOSED">Закрыта</option>
           <option value="REJECTED">Отклонена</option>
           <option value="CANCELLED">Отменена</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Приоритет</label>
+        <select v-model="priorityFilter" class="filter-select">
+          <option value="ALL">Все</option>
+          <option value="LOW">Низкий</option>
+          <option value="NORMAL">Нормальный</option>
+          <option value="HIGH">Высокий</option>
+          <option value="CRITICAL">Критический</option>
         </select>
       </div>
     </div>

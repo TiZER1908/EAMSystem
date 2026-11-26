@@ -93,6 +93,9 @@ function formatDate(dateStr: string | null): string {
 async function handleAccept() {
   if (!confirm('Принять заявку в работу?')) return
   try {
+    await requestService.updateRequest(requestId.value, {
+      status: 'ACCEPTED',
+    })
     alert('Заявка принята. Теперь можно создать наряд.')
     router.push(`/work-orders/new?requestId=${requestId.value}`)
   } catch {
@@ -108,6 +111,10 @@ async function handleReject() {
     return
   }
   try {
+    await requestService.updateRequest(requestId.value, {
+      status: 'REJECTED',
+      rejectionReason: reason,
+    })
     alert(`Заявка отклонена. Причина: ${reason}`)
     router.push('/requests')
   } catch {
@@ -118,6 +125,9 @@ async function handleReject() {
 async function handleCancel() {
   if (!confirm('Вы уверены, что хотите отменить свою заявку?')) return
   try {
+    await requestService.updateRequest(requestId.value, {
+      status: 'CANCELLED',
+    })
     alert('Заявка успешно отменена')
     router.push('/requests')
   } catch {
