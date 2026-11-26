@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { dictionaryService } from '@/services/dictionaryService'
 import { userService } from '@/services/userService'
 import type { AssetStatus, AssetType, Location, UserShort } from '@/services/models'
+import { assetService } from '@/services/assetService'
 
 import IconBack from '@/assets/icons/logout.svg?component'
 import IconUpload from '@/assets/icons/upload.svg?component'
@@ -114,7 +115,17 @@ async function handleSave() {
 
   saving.value = true
   try {
-    await new Promise((r) => setTimeout(r, 500))
+    await assetService.createAsset({
+      name: form.value.name,
+      inventoryNumber: form.value.inventoryNumber,
+      assetTypeId: form.value.assetTypeId,
+      model: form.value.model || null,
+      serialNumber: form.value.serialNumber || null,
+      commissionDate: form.value.commissionDate || null,
+      locationId: form.value.locationId,
+      responsibleUserId: form.value.responsibleUserId,
+      status: form.value.status,
+    })
     alert('Актив успешно создан!')
     router.push('/assets')
   } catch {

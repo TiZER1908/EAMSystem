@@ -202,6 +202,7 @@ export interface AssetFilter {
   page: number
   size: number
 }
+
 export interface RequestFilter {
   search: string
   status: RequestStatus | 'ALL'

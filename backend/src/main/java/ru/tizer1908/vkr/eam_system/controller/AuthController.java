@@ -23,7 +23,6 @@ import ru.tizer1908.vkr.eam_system.service.UserService;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor 
-@CrossOrigin(origins = "http://localhost:5173") 
 public class AuthController {
 	
 	private final AuthenticationManager authenticationManager;

@@ -6,85 +6,20 @@ import {
   MOCK_LOCATIONS,
   MOCK_USERS,
 } from './mockData'
+import api from './api'
 import type { AssetFilter, AssetView, AssetHistoryView, AssetAttachment, Asset } from './models.ts'
 
 export const assetService = {
   async getAssets(filter: AssetFilter): Promise<{ content: AssetView[]; totalElements: number }> {
-    // const { data } = await api.get<{ content: AssetView[]; totalElements: number }>('/assets', { params: filter })
-    // return data
-
-    await new Promise((r) => setTimeout(r, 300))
-
-    let filtered = MOCK_ASSETS
-
-    if (filter.search) {
-      const s = filter.search.toLowerCase()
-      filtered = filtered.filter(
-        (a) =>
-          a.name.toLowerCase().includes(s) ||
-          a.inventoryNumber.toLowerCase().includes(s) ||
-          (a.serialNumber && a.serialNumber.toLowerCase().includes(s)),
-      )
-    }
-
-    if (filter.status !== 'ALL') {
-      filtered = filtered.filter((a) => a.status === filter.status)
-    }
-
-    const totalElements = filtered.length
-    const start = (filter.page - 1) * filter.size
-    const paginated = filtered.slice(start, start + filter.size)
-
-    const content: AssetView[] = paginated.map((asset) => {
-      const type = MOCK_ASSET_TYPES.find((t) => t.id === asset.assetTypeId)
-      const location = MOCK_LOCATIONS.find((l) => l.id === asset.locationId)
-      const respUser = MOCK_USERS.find((u) => u.id === asset.responsibleUserId)
-
-      return {
-        ...asset,
-        assetType: { id: asset.assetTypeId, name: type?.name || 'Неизвестно' },
-        location: { id: asset.locationId, name: location?.name || 'Неизвестно' },
-        responsibleUser: respUser
-          ? {
-              id: respUser.id,
-              lastName: respUser.lastName,
-              firstName: respUser.firstName,
-              middleName: respUser.middleName,
-              role: respUser.role,
-            }
-          : null,
-      }
+    const { data } = await api.get<{ content: AssetView[]; totalElements: number }>('/assets', {
+      params: filter,
     })
-
-    return { content, totalElements }
+    return data
   },
 
   async getAssetById(id: number): Promise<AssetView> {
-    // const { data } = await api.get<AssetView>(`/assets/${id}`)
-    // return data
-
-    await new Promise((r) => setTimeout(r, 200))
-    const asset = MOCK_ASSETS.find((a) => a.id === id)
-    if (!asset) throw new Error('Asset not found')
-
-    const type = MOCK_ASSET_TYPES.find((t) => t.id === asset.assetTypeId)
-    const location = MOCK_LOCATIONS.find((l) => l.id === asset.locationId)
-    const respUser = MOCK_USERS.find((u) => u.id === asset.responsibleUserId)
-
-    return {
-      ...asset,
-      assetType: { id: asset.assetTypeId, name: type?.name || 'Неизвестно' },
-      location: { id: asset.locationId, name: location?.name || 'Неизвестно' },
-      responsibleUser: respUser
-        ? {
-            id: respUser.id,
-            lastName: respUser.lastName,
-            firstName: respUser.firstName,
-            middleName: respUser.middleName,
-            role: respUser.role,
-          }
-        : null,
-    }
+    const { data } = await api.get<AssetView>(`/assets/${id}`)
+    return data
   },
 
   async getAssetHistory(id: number): Promise<AssetHistoryView[]> {
@@ -120,16 +55,12 @@ export const assetService = {
   },
 
   async updateAsset(id: number, payload: Partial<Asset>): Promise<AssetView> {
-    // const { data } = await api.put<AssetView>(`/assets/${id}`, payload)
-    // return data
+    const { data } = await api.put<AssetView>(`/assets/${id}`, payload)
+    return data
+  },
 
-    await new Promise((r) => setTimeout(r, 300))
-
-    const index = MOCK_ASSETS.findIndex((a) => a.id === id)
-    if (index === -1) throw new Error('Asset not found')
-
-    const updated = { ...MOCK_ASSETS[index]!, ...payload }
-
-    return this.getAssetById(updated.id)
+  async createAsset(payload: Partial<Asset>): Promise<Asset> {
+    const { data } = await api.post<Asset>('/assets', payload)
+    return data
   },
 }

@@ -2,16 +2,19 @@ package ru.tizer1908.vkr.eam_system.service.impl;
 
 import java.util.List;
 
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.eam_system.dto.AssetDto;
+import ru.tizer1908.vkr.eam_system.dto.AssetFilterDto;
 import ru.tizer1908.vkr.eam_system.dto.AssetViewDto;
 import ru.tizer1908.vkr.eam_system.exception.ResourceNotFoundException;
 import ru.tizer1908.vkr.eam_system.exception.ValidationException;
 import ru.tizer1908.vkr.eam_system.mapper.AssetMapper;
 import ru.tizer1908.vkr.eam_system.model.Asset;
+import ru.tizer1908.vkr.eam_system.model.AssetStatus;
 import ru.tizer1908.vkr.eam_system.model.AssetType;
 import ru.tizer1908.vkr.eam_system.model.Location;
 import ru.tizer1908.vkr.eam_system.model.User;
@@ -38,6 +41,28 @@ public class AssetServiceImpl implements AssetService{
 		return assetRepository.findAllWithDetails().stream()
 				.map(assetMapper::toViewDto).toList();
 	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public Page<AssetViewDto> getAssets(AssetFilterDto filter) {
+		int pageNumber = (filter.getPage() > 0)	? filter.getPage() - 1 : 0;
+	    int pageSize = (filter.getSize() > 0) ? filter.getSize() : 20;
+	    Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by("name").ascending());
+	    AssetStatus status = null;
+	    if (filter.getStatus() != null && !"ALL".equalsIgnoreCase(filter.getStatus())) {
+	        try {
+	            status = AssetStatus.valueOf(filter.getStatus());
+	        } catch (IllegalArgumentException e) {
+	            throw new ValidationException("Недопустимый статус: " + filter.getStatus());
+	        }
+	    }
+	    String search = (filter.getSearch() != null && !filter.getSearch().isBlank())
+	            ? filter.getSearch().trim()	: "";
+	    Page<Asset> assetsPage = assetRepository.findAllWithFilters(search, status, pageable);
+	    
+		return assetsPage.map(assetMapper::toViewDto);
+	}
+
 
 	@Override
 	@Transactional(readOnly = true)
@@ -134,5 +159,6 @@ public class AssetServiceImpl implements AssetService{
 	            .orElseThrow(() -> new ResourceNotFoundException("Актив не найден"));
 		assetRepository.delete(asset);
 	}
+
 
 }

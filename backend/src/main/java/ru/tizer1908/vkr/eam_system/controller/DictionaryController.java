@@ -24,7 +24,6 @@ import ru.tizer1908.vkr.eam_system.service.UnitService;
 @RestController
 @RequestMapping("/api/dictionaries")
 @RequiredArgsConstructor 
-@CrossOrigin(origins = "http://localhost:5173") 
 public class DictionaryController {
 	
 	private final AssetTypeService assetTypeService;
