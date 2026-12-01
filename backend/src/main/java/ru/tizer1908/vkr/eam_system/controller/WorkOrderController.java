@@ -17,7 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.eam_system.dto.WorkOrderDto;
+import ru.tizer1908.vkr.eam_system.dto.WorkOrderSparePartDto;
 import ru.tizer1908.vkr.eam_system.dto.filter.WorkOrderFilterDto;
+import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderDetailViewDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderViewDto;
 import ru.tizer1908.vkr.eam_system.service.WorkOrderService;
 
@@ -41,8 +43,8 @@ public class WorkOrderController {
     }
 	
 	@GetMapping("/{id}")
-	public WorkOrderViewDto getWorkOrder(@PathVariable Long id) {
-		return workOrderService.findById(id);
+	public WorkOrderDetailViewDto getWorkOrderWithDetail(@PathVariable Long id) {
+		return workOrderService.findByIdWithDetail(id);
 	}
 	
 	@PutMapping("/{id}")
@@ -54,5 +56,24 @@ public class WorkOrderController {
     @ResponseStatus(HttpStatus.NO_CONTENT) 
     public void deleteWorkOrder(@PathVariable Long id) {
     	workOrderService.deleteWorkOrder(id);
+    }
+    
+    @PostMapping("/{id}/spare-parts")
+    public void addSparePart(@PathVariable Long id, 
+    		@RequestBody WorkOrderSparePartDto workOrderSparePartDto) {
+    	workOrderService.addSparePart(id, workOrderSparePartDto);
+    }
+    
+    @PutMapping("/{id}/spare-parts/{wospId}")
+    public void addSparePart(@PathVariable Long id, 
+    		@PathVariable Long wospId, 
+    		@RequestBody WorkOrderSparePartDto workOrderSparePartDto) {
+    	workOrderService.updateSparePartQuantity(id, wospId, workOrderSparePartDto);
+    }
+    
+    @DeleteMapping("/{id}/spare-parts/{wospId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT) 
+    public void removeSparePart(@PathVariable Long id, @PathVariable Long wospId) {
+    	workOrderService.removeSparePart(id, wospId);
     }
 }

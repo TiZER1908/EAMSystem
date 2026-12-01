@@ -11,20 +11,28 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.eam_system.dto.WorkOrderDto;
+import ru.tizer1908.vkr.eam_system.dto.WorkOrderSparePartDto;
 import ru.tizer1908.vkr.eam_system.dto.filter.WorkOrderFilterDto;
+import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderDetailViewDto;
+import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderSparePartViewDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderViewDto;
 import ru.tizer1908.vkr.eam_system.exception.ResourceNotFoundException;
 import ru.tizer1908.vkr.eam_system.exception.ValidationException;
 import ru.tizer1908.vkr.eam_system.mapper.WorkOrderMapper;
+import ru.tizer1908.vkr.eam_system.mapper.WorkOrderSparePartMapper;
 import ru.tizer1908.vkr.eam_system.model.Asset;
 import ru.tizer1908.vkr.eam_system.model.Request;
+import ru.tizer1908.vkr.eam_system.model.SparePart;
 import ru.tizer1908.vkr.eam_system.model.User;
 import ru.tizer1908.vkr.eam_system.model.WorkOrder;
+import ru.tizer1908.vkr.eam_system.model.WorkOrderSparePart;
 import ru.tizer1908.vkr.eam_system.model.enums.WorkOrderStatus;
 import ru.tizer1908.vkr.eam_system.repository.AssetRepository;
 import ru.tizer1908.vkr.eam_system.repository.RequestRepository;
+import ru.tizer1908.vkr.eam_system.repository.SparePartRepository;
 import ru.tizer1908.vkr.eam_system.repository.UserRepository;
 import ru.tizer1908.vkr.eam_system.repository.WorkOrderRepository;
+import ru.tizer1908.vkr.eam_system.repository.WorkOrderSparePartRepository;
 import ru.tizer1908.vkr.eam_system.service.WorkOrderService;
 
 @Service 
@@ -35,6 +43,8 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	private final RequestRepository requestRepository;
 	private final AssetRepository assetRepository;
 	private final UserRepository userRepository;
+	private final SparePartRepository sparePartRepository;
+	private final WorkOrderSparePartRepository workOrderSparePartRepository;
 	
 	@Override
 	@Transactional(readOnly = true)
@@ -65,9 +75,13 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public WorkOrderViewDto findById(Long id) {
-		return WorkOrderMapper.toViewDto(workOrderRepository.findByIdWithDetails(id)
+	public WorkOrderDetailViewDto findByIdWithDetail(Long id) {
+		WorkOrderDetailViewDto dto = WorkOrderMapper.toDetailViewDto(workOrderRepository.findByIdWithDetails(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден")));
+		List<WorkOrderSparePartViewDto> workOrderSpareParts = workOrderSparePartRepository.findAllByWorkOrderId(id).stream()
+				.map(WorkOrderSparePartMapper::toViewDto).toList();
+		dto.setSpareParts(workOrderSpareParts);
+		return dto;
 	}
 
 	@Override
@@ -127,5 +141,47 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
 		workOrderRepository.delete(workOrder);
 	}
+	
+	@Override
+	@Transactional
+	public void addSparePart(Long id, WorkOrderSparePartDto workOrderSparePartDto) {
+		WorkOrder workOrder = workOrderRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
+		SparePart sparePart = sparePartRepository.findByIdWithDetails(workOrderSparePartDto.getSparePartId())
+				.orElseThrow(() -> new ResourceNotFoundException("Запчасть не найдена"));
+		WorkOrderSparePart workOrderSparePart = new WorkOrderSparePart();
+		workOrderSparePart.setWorkOrder(workOrder);
+		workOrderSparePart.setSparePart(sparePart);
+		workOrderSparePart.setPlannedQuantity(workOrderSparePartDto.getPlannedQuantity());
+		workOrderSparePartRepository.save(workOrderSparePart);
+	}
+	
+	@Override
+	@Transactional
+	public void updateSparePartQuantity(Long id, Long wospId, WorkOrderSparePartDto workOrderSparePartDto) {
+		WorkOrder workOrder = workOrderRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
+		WorkOrderSparePart workOrderSparePart = workOrderSparePartRepository.findById(wospId)
+				.orElseThrow(() -> new ResourceNotFoundException("Запчасть в Наряде не найдена"));
+		if (workOrderSparePart.getWorkOrder() != workOrder) {
+			throw new ResourceNotFoundException("Запчасть в Наряде не найдена");
+		}
+		workOrderSparePart.setPlannedQuantity(workOrderSparePartDto.getPlannedQuantity());
+		workOrderSparePartRepository.save(workOrderSparePart);
+	}
+	
+	@Override
+	@Transactional
+	public void removeSparePart(Long id, Long workOrderSparePartId) {
+		WorkOrder workOrder = workOrderRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
+		WorkOrderSparePart workOrderSparePart = workOrderSparePartRepository.findById(workOrderSparePartId)
+				.orElseThrow(() -> new ResourceNotFoundException("Запчасть в Наряде не найдена"));
+		if (workOrderSparePart.getWorkOrder() != workOrder) {
+			throw new ResourceNotFoundException("Запчасть в Наряде не найдена");
+		}
+		workOrderSparePartRepository.delete(workOrderSparePart);
+	}
+
 
 }
