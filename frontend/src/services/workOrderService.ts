@@ -1,4 +1,10 @@
-import type { WorkOrderDetailView, WorkOrderFilter, WorkOrderView, WorkOrder } from './models.ts'
+import type {
+  WorkOrderDetailView,
+  WorkOrderFilter,
+  WorkOrderView,
+  WorkOrder,
+  WorkOrderSparePart,
+} from './models.ts'
 import {
   MOCK_WORK_ORDERS,
   MOCK_ASSETS,
@@ -36,5 +42,37 @@ export const workOrderService = {
   async createWorkOrder(payload: Partial<WorkOrder>): Promise<WorkOrder> {
     const { data } = await api.post<WorkOrder>('/work-orders', payload)
     return data
+  },
+
+  async addTask(workOrderId: number, name: string, sortOrder: number): Promise<void> {
+    await api.post(`/work-orders/${workOrderId}/tasks`, { name, sortOrder })
+  },
+
+  async updateTask(workOrderId: number, taskId: number, name: string): Promise<void> {
+    await api.put(`/work-orders/${workOrderId}/tasks/${taskId}`, { name })
+  },
+
+  async removeTask(workOrderId: number, taskId: number): Promise<void> {
+    await api.delete(`/work-orders/${workOrderId}/tasks/${taskId}`)
+  },
+
+  async addSparePart(
+    workOrderId: number,
+    sparePartId: number,
+    plannedQuantity: number,
+  ): Promise<void> {
+    await api.post(`/work-orders/${workOrderId}/spare-parts`, { sparePartId, plannedQuantity })
+  },
+
+  async updateSparePartQuantity(
+    workOrderId: number,
+    wospId: number,
+    plannedQuantity: number,
+  ): Promise<void> {
+    await api.put(`/work-orders/${workOrderId}/spare-parts/${wospId}`, { plannedQuantity })
+  },
+
+  async removeSparePart(workOrderId: number, wospId: number): Promise<void> {
+    await api.delete(`/work-orders/${workOrderId}/spare-parts/${wospId}`)
   },
 }

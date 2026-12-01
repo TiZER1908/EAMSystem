@@ -93,47 +93,76 @@ function selectTech(t: UserShort) {
   isTechOpen.value = false
 }
 
-function addSparePart(sp: SparePartView) {
+async function saveTaskName(taskId: number, newName: string) {
+  if (!workOrder.value || !newName.trim()) return
+  try {
+    await workOrderService.updateTask(woId.value, taskId, newName)
+  } catch {
+    alert('Ошибка при сохранении названия задачи')
+    await loadData()
+  }
+}
+
+async function saveSparePartQuantity(wospId: number, quantity: number | null) {
+  if (!workOrder.value || quantity === null) return
+
+  try {
+    await workOrderService.updateSparePartQuantity(woId.value, wospId, quantity)
+  } catch {
+    alert('Ошибка при сохранении количества запчасти')
+    await loadData()
+  }
+}
+
+async function addTask() {
   if (!workOrder.value) return
-  const existing = workOrder.value.spareParts.find((p) => p.sparePartId === sp.id)
-  if (existing) {
-    existing.plannedQuantity = (existing.plannedQuantity || 0) + 1
-  } else {
-    workOrder.value.spareParts.push({
-      id: Date.now(),
-      workOrderId: woId.value,
-      sparePartId: sp.id,
-      plannedQuantity: 1,
-      actualQuantity: null,
-      isPlanned: true,
-      sparePartName: sp.name,
-    })
+  try {
+    await workOrderService.addTask(woId.value, '', workOrder.value.tasks.length)
+    await loadData()
+  } catch {
+    alert('Ошибка при добавлении задачи')
+  }
+}
+
+async function removeTask(taskId: number) {
+  if (!workOrder.value) return
+  if (!confirm('Удалить эту работу?')) return
+
+  try {
+    await workOrderService.removeTask(woId.value, taskId)
+    await loadData()
+  } catch {
+    alert('Ошибка при удалении задачи')
+  }
+}
+
+async function addSparePart(sp: SparePartView) {
+  if (!workOrder.value) return
+  try {
+    const existing = workOrder.value.spareParts.find((p) => p.sparePartId === sp.id)
+    if (existing) {
+      await saveSparePartQuantity(existing.id, (existing.plannedQuantity || 0) + 1)
+    } else {
+      await workOrderService.addSparePart(woId.value, sp.id, 1)
+    }
+    await loadData()
+  } catch {
+    alert('Ошибка при добавлении запчасти')
   }
   spSearch.value = ''
   isSpOpen.value = false
 }
 
-function removeSparePart(id: number) {
+async function removeSparePart(wospId: number) {
   if (!workOrder.value) return
-  workOrder.value.spareParts = workOrder.value.spareParts.filter((p) => p.id !== id)
-}
+  if (!confirm('Удалить эту запчасть из наряда?')) return
 
-function addTask() {
-  if (!workOrder.value) return
-  workOrder.value.tasks.push({
-    id: Date.now(),
-    workOrderId: woId.value,
-    name: '',
-    volume: null,
-    isCompleted: false,
-    completedAt: null,
-    sortOrder: workOrder.value.tasks.length,
-  })
-}
-
-function removeTask(id: number) {
-  if (!workOrder.value) return
-  workOrder.value.tasks = workOrder.value.tasks.filter((t) => t.id !== id)
+  try {
+    await workOrderService.removeSparePart(woId.value, wospId)
+    await loadData()
+  } catch {
+    alert('Ошибка при удалении запчасти')
+  }
 }
 
 async function loadData() {
@@ -234,9 +263,6 @@ function toggleTask(taskId: number) {
 
         <div class="actions">
           <template v-if="!isEditing">
-            <button v-if="canEdit" class="btn btn--outline" @click="startEditing">
-              Редактировать
-            </button>
             <button
               v-if="canReturnToDraft"
               class="btn btn--outline"
@@ -273,13 +299,6 @@ function toggleTask(taskId: number) {
               <IconX class="icon-sm" /> Отменить
             </button>
           </template>
-
-          <template v-else>
-            <button class="btn btn--outline" @click="isEditing = false">Отмена</button>
-            <button class="btn btn--primary" :disabled="saving" @click="saveEditing">
-              {{ saving ? 'Сохранение...' : 'Сохранить' }}
-            </button>
-          </template>
         </div>
       </div>
 
@@ -296,6 +315,23 @@ function toggleTask(taskId: number) {
         </div>
 
         <div class="wo-card__body">
+          <div class="section-header-with-btn">
+            <h3 class="section__title">Основная информация</h3>
+            <template v-if="!isEditing">
+              <button v-if="canEdit" class="btn btn--outline btn--sm" @click="startEditing">
+                Редактировать данные
+              </button>
+            </template>
+            <template v-else>
+              <div class="edit-actions">
+                <button class="btn btn--outline btn--sm" @click="isEditing = false">Отмена</button>
+                <button class="btn btn--primary btn--sm" :disabled="saving" @click="saveEditing">
+                  {{ saving ? 'Сохранение...' : 'Сохранить' }}
+                </button>
+              </div>
+            </template>
+          </div>
+
           <div class="info-grid">
             <div class="info-item">
               <span class="info-label">Оборудование</span>
@@ -325,9 +361,9 @@ function toggleTask(taskId: number) {
                   </div>
                 </div>
               </div>
-              <span v-else-if="workOrder.technician" class="info-text">{{
-                formatFIO(workOrder.technician)
-              }}</span>
+              <span v-else-if="workOrder.technician" class="info-text">
+                {{ formatFIO(workOrder.technician) }}
+              </span>
               <span v-else class="info-text text-muted">Не назначен</span>
             </div>
 
@@ -338,18 +374,18 @@ function toggleTask(taskId: number) {
                 <span>—</span>
                 <input v-model="editForm.plannedEndDate" type="date" class="form__input" />
               </div>
-              <span v-else class="info-text"
-                >{{ formatDate(workOrder.plannedStartDate) }} —
-                {{ formatDate(workOrder.plannedEndDate) }}</span
-              >
+              <span v-else class="info-text">
+                {{ formatDate(workOrder.plannedStartDate) }} —
+                {{ formatDate(workOrder.plannedEndDate) }}
+              </span>
             </div>
 
             <div class="info-item">
               <span class="info-label">Фактические сроки</span>
-              <span class="info-text"
-                >{{ formatDate(workOrder.actualStartDate) }} —
-                {{ formatDate(workOrder.actualEndDate) }}</span
-              >
+              <span class="info-text">
+                {{ formatDate(workOrder.actualStartDate) }} —
+                {{ formatDate(workOrder.actualEndDate) }}
+              </span>
             </div>
           </div>
 
@@ -367,7 +403,7 @@ function toggleTask(taskId: number) {
             <div class="section__header">
               <h3 class="section__title">Перечень работ</h3>
               <button
-                v-if="isEditing"
+                v-if="canEdit"
                 type="button"
                 class="btn btn--outline btn--sm"
                 @click="addTask"
@@ -385,16 +421,18 @@ function toggleTask(taskId: number) {
                   class="task-checkbox"
                 />
                 <input
-                  v-if="isEditing"
+                  v-if="canEdit"
                   v-model="task.name"
                   type="text"
                   class="form__input"
                   style="flex: 1; padding: 6px 10px"
+                  @blur="saveTaskName(task.id, task.name)"
+                  @keyup.enter="saveTaskName(task.id, task.name)"
                 />
-                <span v-else class="task-name" :class="{ 'task-name--done': task.isCompleted }">{{
-                  task.name
-                }}</span>
-                <button v-if="isEditing" class="btn-trash" @click="removeTask(task.id)">
+                <span v-else class="task-name" :class="{ 'task-name--done': task.isCompleted }">
+                  {{ task.name }}
+                </span>
+                <button v-if="canEdit" class="btn-trash" @click="removeTask(task.id)">
                   <IconTrash class="icon-sm" />
                 </button>
               </div>
@@ -411,7 +449,7 @@ function toggleTask(taskId: number) {
           <div class="section">
             <div class="section__header">
               <h3 class="section__title">Запчасти</h3>
-              <div v-if="isEditing" class="combobox" @click.stop>
+              <div v-if="canEdit" class="combobox" @click.stop>
                 <button
                   type="button"
                   class="btn btn--outline btn--sm"
@@ -450,21 +488,23 @@ function toggleTask(taskId: number) {
                   <th>Запчасть</th>
                   <th>Кол-во (План)</th>
                   <th v-if="canComplete || workOrder.status === 'IN_PROGRESS'">Кол-во (Факт)</th>
-                  <th v-if="isEditing"></th>
+                  <th v-if="canEdit"></th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(part, index) in workOrder.spareParts" :key="part.id">
+                <tr v-for="part in workOrder.spareParts" :key="part.id">
                   <td>{{ part.sparePartName }}</td>
                   <td>
-                    <span v-if="!isEditing">{{ part.plannedQuantity }} шт</span>
+                    <span v-if="!canEdit">{{ part.plannedQuantity }} шт</span>
                     <input
                       v-else
-                      v-model.number="workOrder.spareParts[index]!.plannedQuantity"
+                      v-model.number="part.plannedQuantity"
                       type="number"
                       min="1"
                       class="form__input"
                       style="width: 70px; padding: 4px 8px"
+                      @blur="saveSparePartQuantity(part.id, part.plannedQuantity)"
+                      @keyup.enter="saveSparePartQuantity(part.id, part.plannedQuantity)"
                     />
                   </td>
                   <td v-if="canComplete || workOrder.status === 'IN_PROGRESS'">
@@ -477,7 +517,7 @@ function toggleTask(taskId: number) {
                       placeholder="0"
                     />
                   </td>
-                  <td v-if="isEditing">
+                  <td v-if="canEdit">
                     <button class="btn-trash" @click="removeSparePart(part.id)">
                       <IconTrash class="icon-sm" />
                     </button>
@@ -850,5 +890,18 @@ function toggleTask(taskId: number) {
 .badge--status-cancelled {
   background: #fee2e2;
   color: #991b1b;
+}
+.section-header-with-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 8px;
 }
 </style>

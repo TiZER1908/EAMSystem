@@ -111,8 +111,14 @@ async function handleSave() {
 
   saving.value = true
   try {
-    // await api.put(`/spare-parts/${spId.value}`, form.value)
-    await new Promise((r) => setTimeout(r, 500))
+    await sparePartService.updateSparePart(spId.value, {
+      name: form.value.name,
+      article: form.value.article,
+      categoryId: form.value.categoryId,
+      unitId: form.value.unitId,
+      stockQuantity: form.value.stockQuantity,
+      status: form.value.status,
+    })
     alert('Запчасть успешно обновлена')
     router.push(`/spare-parts/${spId.value}`)
   } catch {

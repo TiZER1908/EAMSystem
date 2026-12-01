@@ -6,6 +6,7 @@ import { dictionaryService } from '@/services/dictionaryService'
 import type { SparePartStatus, SparePartCategory, Unit } from '@/services/models'
 
 import IconBack from '@/assets/icons/logout.svg?component'
+import { sparePartService } from '@/services/sparePartService'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -97,8 +98,14 @@ async function handleSave() {
 
   saving.value = true
   try {
-    // await api.post('/spare-parts', form.value)
-    await new Promise((r) => setTimeout(r, 500))
+    await sparePartService.createSparePart({
+      name: form.value.name,
+      article: form.value.article,
+      categoryId: form.value.categoryId,
+      unitId: form.value.unitId,
+      stockQuantity: form.value.stockQuantity,
+      status: form.value.status,
+    })
     alert('Запчасть успешно создана')
     router.push('/spare-parts')
   } catch {

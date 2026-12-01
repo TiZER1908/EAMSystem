@@ -1,4 +1,4 @@
-import type { SparePartFilter, SparePartView } from './models.ts'
+import type { SparePartFilter, SparePartView, SparePart } from './models.ts'
 import {
   MOCK_SPARE_PARTS,
   MOCK_SPARE_PART_CATEGORIES,
@@ -6,15 +6,19 @@ import {
   MOCK_WORK_ORDER_SPARE_PARTS,
   MOCK_WORK_ORDERS,
 } from './mockData'
+import api from './api'
 
 export const sparePartService = {
   async getSpareParts(
     filter: SparePartFilter,
   ): Promise<{ content: SparePartView[]; totalElements: number }> {
-    // const { data } = await api.get<{ content: SparePartView[]; totalElements: number }>('/spare-parts', { params: filter })
-    // return data
+    const { data } = await api.get<{ content: SparePartView[]; totalElements: number }>(
+      '/spare-parts',
+      { params: filter },
+    )
+    return data
 
-    await new Promise((r) => setTimeout(r, 300))
+    /* await new Promise((r) => setTimeout(r, 300))
 
     let filtered = MOCK_SPARE_PARTS
 
@@ -50,14 +54,14 @@ export const sparePartService = {
       }
     })
 
-    return { content, totalElements }
+    return { content, totalElements } */
   },
 
   async getSparePartById(id: number): Promise<SparePartView> {
-    // const { data } = await api.get<SparePartView>(`/spare-parts/${id}`)
-    // return data
+    const { data } = await api.get<SparePartView>(`/spare-parts/${id}`)
+    return data
 
-    await new Promise((r) => setTimeout(r, 200))
+    /* await new Promise((r) => setTimeout(r, 200))
     const sp = MOCK_SPARE_PARTS.find((s) => s.id === id)
     if (!sp) throw new Error('SparePart not found')
 
@@ -68,8 +72,9 @@ export const sparePartService = {
       ...sp,
       category: category ? { id: category.id, name: category.name } : null,
       unit: unit ? { id: unit.id, name: unit.name, shortName: unit.shortName } : null,
-    }
+    } */
   },
+
   async getSparePartUsage(
     id: number,
   ): Promise<{ workOrderId: number; date: string; quantity: number }[]> {
@@ -91,5 +96,15 @@ export const sparePartService = {
     })
 
     return usage
+  },
+
+  async updateSparePart(id: number, payload: Partial<SparePart>): Promise<SparePart> {
+    const { data } = await api.put<SparePart>(`/spare-parts/${id}`, payload)
+    return data
+  },
+
+  async createSparePart(payload: Partial<SparePart>): Promise<SparePart> {
+    const { data } = await api.post<SparePart>('/spare-parts', payload)
+    return data
   },
 }
