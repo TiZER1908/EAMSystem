@@ -54,8 +54,8 @@ export const assetService = {
     return MOCK_ASSET_ATTACHMENTS.filter((att) => att.assetId === id)
   },
 
-  async updateAsset(id: number, payload: Partial<Asset>): Promise<AssetView> {
-    const { data } = await api.put<AssetView>(`/assets/${id}`, payload)
+  async updateAsset(id: number, payload: Partial<Asset>): Promise<Asset> {
+    const { data } = await api.put<Asset>(`/assets/${id}`, payload)
     return data
   },
 

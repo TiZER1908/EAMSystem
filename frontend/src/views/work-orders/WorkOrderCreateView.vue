@@ -5,6 +5,7 @@ import { requestService } from '@/services/requestService'
 import { assetService } from '@/services/assetService'
 import { userService } from '@/services/userService'
 import type { RequestView, AssetView, UserShort } from '@/services/models'
+import { workOrderService } from '@/services/workOrderService'
 //import { formatFIO } from '@/utils/formatters'
 
 import IconBack from '@/assets/icons/logout.svg?component'
@@ -80,7 +81,13 @@ function selectTech(t: UserShort) {
 onMounted(async () => {
   try {
     const [reqResult, assetResult, techResult] = await Promise.all([
-      requestService.getRequests({ search: '', status: 'ACCEPTED', page: 1, size: 100 }),
+      requestService.getRequests({
+        search: '',
+        status: 'ACCEPTED',
+        priority: 'ALL',
+        page: 1,
+        size: 100,
+      }),
       assetService.getAssets({ search: '', status: 'ALL', page: 1, size: 100 }),
       userService.getUsers({ search: '', role: 'TECHNICIAN', page: 1, size: 100 }),
     ])
@@ -111,14 +118,16 @@ async function handleSave() {
     error.value = 'Выберите оборудование'
     return
   }
-  if (!form.value.technicianId) {
-    error.value = 'Назначьте исполнителя'
-    return
-  }
 
   saving.value = true
   try {
-    await new Promise((r) => setTimeout(r, 500))
+    await workOrderService.createWorkOrder({
+      requestId: creationType.value === 'REQUEST' ? form.value.requestId : null,
+      assetId: form.value.assetId,
+      technicianId: form.value.technicianId,
+      plannedStartDate: form.value.plannedStartDate || null,
+      plannedEndDate: form.value.plannedEndDate || null,
+    })
     alert('Наряд успешно создан!')
     router.push('/work-orders')
   } catch {

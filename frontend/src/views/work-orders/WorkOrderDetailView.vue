@@ -170,14 +170,19 @@ function startEditing() {
 }
 
 async function saveEditing() {
+  if (!workOrder.value) return
   saving.value = true
   try {
     await new Promise((r) => setTimeout(r, 500))
-    if (workOrder.value) {
-      workOrder.value.technicianId = editForm.value.technicianId
-      workOrder.value.plannedStartDate = editForm.value.plannedStartDate
-      workOrder.value.plannedEndDate = editForm.value.plannedEndDate
-    }
+    const updatedData = await workOrderService.updateWorkOrder(woId.value, {
+      technicianId: editForm.value.technicianId,
+      plannedStartDate: editForm.value.plannedStartDate || null,
+      plannedEndDate: editForm.value.plannedEndDate || null,
+    })
+
+    workOrder.value.technicianId = updatedData.technicianId
+    workOrder.value.plannedStartDate = updatedData.plannedStartDate
+    workOrder.value.plannedEndDate = updatedData.plannedEndDate
     isEditing.value = false
     alert('Изменения сохранены')
   } finally {
@@ -393,7 +398,11 @@ function toggleTask(taskId: number) {
                   <IconTrash class="icon-sm" />
                 </button>
               </div>
-              <div v-if="workOrder.tasks.length === 0" class="text-muted" style="font-size: 14px">
+              <div
+                v-if="!workOrder.tasks || workOrder.tasks.length === 0"
+                class="text-muted"
+                style="font-size: 14px"
+              >
                 Нет работ
               </div>
             </div>
@@ -474,7 +483,7 @@ function toggleTask(taskId: number) {
                     </button>
                   </td>
                 </tr>
-                <tr v-if="workOrder.spareParts.length === 0">
+                <tr v-if="!workOrder.spareParts || workOrder.spareParts.length === 0">
                   <td colspan="4" class="text-muted" style="text-align: center; padding: 20px">
                     Нет запчастей
                   </td>

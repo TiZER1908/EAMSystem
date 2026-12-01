@@ -34,7 +34,7 @@ async function loadWorkOrders() {
       page: page.value,
       size: size.value,
     })
-    workOrders.value = result.content
+    workOrders.value = result.content ?? []
     totalElements.value = result.totalElements
   } finally {
     loading.value = false
