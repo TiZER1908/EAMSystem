@@ -23,6 +23,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 import java.util.List;
 
 @Configuration
@@ -47,7 +49,19 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
 	        .authenticationProvider(authenticationProvider())
-	        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+	        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+				.exceptionHandling(ex -> ex
+					.authenticationEntryPoint((request, response, authException) -> {
+		                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+		                response.setContentType("application/json;charset=UTF-8");
+		                response.getWriter().write("{\"error\": \"Unauthorized\", \"message\": \"Токен невалиден или отсутствует\"}");
+					})
+					.accessDeniedHandler((request, response, accessDeniedException) -> {
+		                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+		                response.setContentType("application/json;charset=UTF-8");
+		                response.getWriter().write("{\"error\": \"Forbidden\", \"message\": \"Недостаточно прав\"}");
+		            })
+		        );
 		return http.build();
 	}
 	

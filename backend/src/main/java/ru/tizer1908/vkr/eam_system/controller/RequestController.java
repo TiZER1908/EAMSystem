@@ -16,10 +16,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
-import ru.tizer1908.vkr.eam_system.dto.AssetDto;
 import ru.tizer1908.vkr.eam_system.dto.RequestDto;
 import ru.tizer1908.vkr.eam_system.dto.filter.RequestFilterDto;
-import ru.tizer1908.vkr.eam_system.dto.view.AssetViewDto;
 import ru.tizer1908.vkr.eam_system.dto.view.RequestViewDto;
 import ru.tizer1908.vkr.eam_system.service.RequestService;
 
