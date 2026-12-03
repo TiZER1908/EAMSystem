@@ -202,7 +202,6 @@ async function saveEditing() {
   if (!workOrder.value) return
   saving.value = true
   try {
-    await new Promise((r) => setTimeout(r, 500))
     const updatedData = await workOrderService.updateWorkOrder(woId.value, {
       technicianId: editForm.value.technicianId,
       plannedStartDate: editForm.value.plannedStartDate || null,
@@ -236,10 +235,42 @@ function formatDate(dateStr: string | null): string {
   return new Date(dateStr).toLocaleDateString('ru-RU')
 }
 
-async function handleAction(action: string) {
-  if (!confirm(`Вы уверены, что хотите выполнить действие: ${action}?`)) return
-  alert(`Действие "${action}" успешно выполнено`)
-  router.push('/work-orders')
+async function handleAction(actionName: string, newStatus: WorkOrderStatus) {
+  if (!confirm(`Вы уверены, что хотите выполнить действие: "${actionName}"?`)) return
+
+  saving.value = true
+  try {
+    await workOrderService.changeStatus(woId.value, {
+      status: newStatus,
+    })
+    await loadData()
+  } catch {
+    alert('Ошибка при смене статуса наряда')
+  } finally {
+    saving.value = false
+  }
+}
+
+async function handleCancel() {
+  const reason = prompt('Укажите причину отмены наряда:')
+  if (reason === null) return
+  if (!reason.trim()) {
+    alert('Причина отмены обязательна для заполнения')
+    return
+  }
+
+  saving.value = true
+  try {
+    await workOrderService.changeStatus(woId.value, {
+      status: 'CANCELLED',
+      cancelReason: reason,
+    })
+    await loadData()
+  } catch {
+    alert('Ошибка при отмене наряда')
+  } finally {
+    saving.value = false
+  }
 }
 
 function toggleTask(taskId: number) {
@@ -266,36 +297,43 @@ function toggleTask(taskId: number) {
             <button
               v-if="canReturnToDraft"
               class="btn btn--outline"
-              @click="handleAction('Вернуть в черновик')"
+              @click="handleAction('Вернуть в черновик', 'DRAFT')"
             >
               Вернуть в черновик
             </button>
             <button
               v-if="canConfirm"
               class="btn btn--primary"
-              @click="handleAction('Подтвердить наряд')"
+              @click="handleAction('Подтвердить наряд', 'ASSIGNED')"
             >
               <IconCheck class="icon-sm" /> Подтвердить
             </button>
-            <button v-if="canStart" class="btn btn--primary" @click="handleAction('Начать работу')">
+            <button
+              v-if="canStart"
+              class="btn btn--primary"
+              @click="handleAction('Начать работу', 'IN_PROGRESS')"
+            >
               <IconPlay class="icon-sm" /> Начать работу
             </button>
-            <button v-if="canComplete" class="btn btn--primary" @click="handleAction('Завершить')">
+            <button
+              v-if="canComplete"
+              class="btn btn--primary"
+              @click="handleAction('Завершить', 'COMPLETED')"
+            >
               <IconCheck class="icon-sm" /> Завершить
             </button>
             <template v-if="canClose">
-              <button class="btn btn--danger-outline" @click="handleAction('Вернуть на доработку')">
+              <button
+                class="btn btn--danger-outline"
+                @click="handleAction('Вернуть на доработку', 'IN_PROGRESS')"
+              >
                 <IconX class="icon-sm" /> Вернуть
               </button>
-              <button class="btn btn--primary" @click="handleAction('Закрыть наряд')">
+              <button class="btn btn--primary" @click="handleAction('Закрыть наряд', 'CLOSED')">
                 <IconCheck class="icon-sm" /> Закрыть
               </button>
             </template>
-            <button
-              v-if="canCancel"
-              class="btn btn--danger-outline"
-              @click="handleAction('Отменить')"
-            >
+            <button v-if="canCancel" class="btn btn--danger-outline" @click="handleCancel()">
               <IconX class="icon-sm" /> Отменить
             </button>
           </template>

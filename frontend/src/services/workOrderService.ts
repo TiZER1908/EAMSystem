@@ -44,6 +44,11 @@ export const workOrderService = {
     return data
   },
 
+  async changeStatus(id: number, payload: Partial<WorkOrder>): Promise<WorkOrder> {
+    const { data } = await api.put<WorkOrder>(`/work-orders/${id}/status`, payload)
+    return data
+  },
+
   async addTask(workOrderId: number, name: string, sortOrder: number): Promise<void> {
     await api.post(`/work-orders/${workOrderId}/tasks`, { name, sortOrder })
   },
