@@ -59,6 +59,11 @@ public class WorkOrderController {
     	workOrderService.deleteWorkOrder(id);
     }
     
+    @PutMapping("/{id}/status")
+    public WorkOrderDto changeStatus(@PathVariable Long id, @RequestBody WorkOrderDto workOrderDto) {
+    	return workOrderService.changeStatus(id, workOrderDto);
+    }
+    
     @PostMapping("/{id}/tasks")
     public void addTask(@PathVariable Long id, 
     		@RequestBody WorkOrderTaskDto workOrderTaskDto) {

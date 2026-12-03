@@ -10,6 +10,7 @@ import ru.tizer1908.vkr.eam_system.dto.WorkOrderTaskDto;
 import ru.tizer1908.vkr.eam_system.dto.filter.WorkOrderFilterDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderDetailViewDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderViewDto;
+import ru.tizer1908.vkr.eam_system.model.enums.WorkOrderStatus;
 
 public interface WorkOrderService {
 	List<WorkOrderViewDto> getAllWorkOrders();
@@ -18,6 +19,7 @@ public interface WorkOrderService {
 	WorkOrderDto createWorkOrder(WorkOrderDto dto, String username);
 	WorkOrderDto updateWorkOrder(Long id, WorkOrderDto dto);
 	void deleteWorkOrder(Long id);
+	WorkOrderDto changeStatus(Long id, WorkOrderDto dto);
 	void addSparePart(Long id, WorkOrderSparePartDto workOrderSparePartDto);
 	void updateSparePartQuantity(Long id, Long wospId, WorkOrderSparePartDto workOrderSparePartDto);
 	void removeSparePart(Long id, Long workOrderSparePartId);
@@ -26,4 +28,5 @@ public interface WorkOrderService {
 	void completeTask(Long id, Long taskId);
 	void cancelTask(Long id, Long taskId);
 	void removeTask(Long id, Long taskId);
+
 }

@@ -184,6 +184,17 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	
 	@Override
 	@Transactional
+	public WorkOrderDto changeStatus(Long id, WorkOrderDto dto) {
+		WorkOrder workOrder = workOrderRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
+		workOrder.setStatus(dto.getStatus());
+		if (dto.getStatus() == WorkOrderStatus.CANCELLED)
+			workOrder.setCancelReason(dto.getCancelReason());
+		return WorkOrderMapper.toViewDto(workOrderRepository.save(workOrder));
+	}
+	
+	@Override
+	@Transactional
 	public void removeSparePart(Long id, Long workOrderSparePartId) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
