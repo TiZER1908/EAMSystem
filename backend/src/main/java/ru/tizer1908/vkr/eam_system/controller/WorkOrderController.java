@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.eam_system.dto.WorkOrderDto;
 import ru.tizer1908.vkr.eam_system.dto.WorkOrderSparePartDto;
+import ru.tizer1908.vkr.eam_system.dto.WorkOrderTaskDto;
 import ru.tizer1908.vkr.eam_system.dto.filter.WorkOrderFilterDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderDetailViewDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderViewDto;
@@ -58,6 +59,35 @@ public class WorkOrderController {
     	workOrderService.deleteWorkOrder(id);
     }
     
+    @PostMapping("/{id}/tasks")
+    public void addTask(@PathVariable Long id, 
+    		@RequestBody WorkOrderTaskDto workOrderTaskDto) {
+    	workOrderService.addTask(id, workOrderTaskDto);
+    }
+    
+    @PutMapping("/{id}/tasks/{taskId}")
+    public void updateTask(@PathVariable Long id, 
+    		@PathVariable Long taskId, 
+    		@RequestBody WorkOrderTaskDto workOrderTaskDto) {
+    	workOrderService.updateTask(id, taskId, workOrderTaskDto);
+    }
+    
+    @PutMapping("/{id}/tasks/{taskId}/complete")
+    public void completeTask(@PathVariable Long id, @PathVariable Long taskId) {
+    	workOrderService.completeTask(id, taskId);
+    }
+    
+    @PutMapping("/{id}/tasks/{taskId}/cancel")
+    public void cancelTask(@PathVariable Long id, @PathVariable Long taskId) {
+    	workOrderService.cancelTask(id, taskId);
+    }
+    
+    @DeleteMapping("/{id}/tasks/{taskId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT) 
+    public void removeTask(@PathVariable Long id, @PathVariable Long taskId) {
+    	workOrderService.removeTask(id, taskId);
+    }
+    
     @PostMapping("/{id}/spare-parts")
     public void addSparePart(@PathVariable Long id, 
     		@RequestBody WorkOrderSparePartDto workOrderSparePartDto) {
@@ -65,7 +95,7 @@ public class WorkOrderController {
     }
     
     @PutMapping("/{id}/spare-parts/{wospId}")
-    public void addSparePart(@PathVariable Long id, 
+    public void updateSparePart(@PathVariable Long id, 
     		@PathVariable Long wospId, 
     		@RequestBody WorkOrderSparePartDto workOrderSparePartDto) {
     	workOrderService.updateSparePartQuantity(id, wospId, workOrderSparePartDto);

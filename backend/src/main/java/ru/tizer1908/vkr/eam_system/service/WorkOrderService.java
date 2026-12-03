@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 
 import ru.tizer1908.vkr.eam_system.dto.WorkOrderDto;
 import ru.tizer1908.vkr.eam_system.dto.WorkOrderSparePartDto;
+import ru.tizer1908.vkr.eam_system.dto.WorkOrderTaskDto;
 import ru.tizer1908.vkr.eam_system.dto.filter.WorkOrderFilterDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderDetailViewDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderViewDto;
@@ -20,4 +21,9 @@ public interface WorkOrderService {
 	void addSparePart(Long id, WorkOrderSparePartDto workOrderSparePartDto);
 	void updateSparePartQuantity(Long id, Long wospId, WorkOrderSparePartDto workOrderSparePartDto);
 	void removeSparePart(Long id, Long workOrderSparePartId);
+	void addTask(Long id, WorkOrderTaskDto dto);
+	void updateTask(Long id, Long taskId, WorkOrderTaskDto dto);
+	void completeTask(Long id, Long taskId);
+	void cancelTask(Long id, Long taskId);
+	void removeTask(Long id, Long taskId);
 }
