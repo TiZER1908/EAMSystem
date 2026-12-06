@@ -1,11 +1,15 @@
 package ru.tizer1908.vkr.eam_system.controller;
 
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,7 +19,9 @@ import org.springframework.web.server.ResponseStatusException;
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.eam_system.dto.LoginRequest;
 import ru.tizer1908.vkr.eam_system.dto.LoginResponse;
+import ru.tizer1908.vkr.eam_system.dto.UserDto;
 import ru.tizer1908.vkr.eam_system.model.User;
+import ru.tizer1908.vkr.eam_system.model.enums.UserRole;
 import ru.tizer1908.vkr.eam_system.security.JwtService;
 import ru.tizer1908.vkr.eam_system.service.UserService;
 
@@ -40,5 +46,17 @@ public class AuthController {
 		} catch (AuthenticationException e) {
 	        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Неверный логин или пароль");
 	    }
+	}
+	
+	@GetMapping("/setup-status")
+	public Map<String, Boolean> getSetupStatus() {
+	    boolean isEmpty = !userService.haveRole(UserRole.ADMIN);
+	    return Map.of("needsSetup", isEmpty);
+	}
+	
+	@PostMapping("/setup")
+	public ResponseEntity<?> setupAdmin(@RequestBody UserDto dto) {
+		userService.setupAdmin(dto);
+	    return ResponseEntity.ok(Map.of("message", "Администратор успешно создан"));
 	}
 }
