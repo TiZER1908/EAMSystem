@@ -1,0 +1,32 @@
+include:
+  - path: ./database/docker-compose.yml
+
+services:
+  backend:
+    build: ./backend
+    container_name: eam-backend
+    networks:
+      - patroni_net 
+    ports:
+      - "8080:8080"
+    depends_on:
+      haproxy:
+        condition: service_healthy 
+    environment:
+      SPRING_DATASOURCE_URL: ${DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+
+  frontend:
+    build: ./frontend
+    container_name: eam-frontend
+    networks:
+      - patroni_net 
+    ports:
+      - "80:80" 
+    depends_on:
+      - backend
+
+volumes:
+  pg_data:

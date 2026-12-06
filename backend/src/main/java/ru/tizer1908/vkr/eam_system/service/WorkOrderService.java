@@ -10,7 +10,6 @@ import ru.tizer1908.vkr.eam_system.dto.WorkOrderTaskDto;
 import ru.tizer1908.vkr.eam_system.dto.filter.WorkOrderFilterDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderDetailViewDto;
 import ru.tizer1908.vkr.eam_system.dto.view.WorkOrderViewDto;
-import ru.tizer1908.vkr.eam_system.model.enums.WorkOrderStatus;
 
 public interface WorkOrderService {
 	List<WorkOrderViewDto> getAllWorkOrders();
