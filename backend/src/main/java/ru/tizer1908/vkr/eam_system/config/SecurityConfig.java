@@ -44,6 +44,8 @@ public class SecurityConfig {
 	        .authorizeHttpRequests(auth -> auth
         		.requestMatchers("/api/auth/**").permitAll()
         		.requestMatchers("/error").permitAll()
+        		.requestMatchers("/actuator/health").permitAll()
+        		.requestMatchers("/actuator/**").authenticated()
         		.anyRequest().authenticated()
 	        )
 	        .sessionManagement(session -> session
