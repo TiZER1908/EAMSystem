@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
@@ -12,6 +12,46 @@ const username = ref('')
 const password = ref('')
 const loading = ref(false)
 const error = ref<string | null>(null)
+const needsSetup = ref(false)
+const setupLoading = ref(false)
+const setupForm = ref({
+  username: '',
+  password: '',
+  email: '',
+  lastName: '',
+  firstName: '',
+})
+
+onMounted(async () => {
+  try {
+    const { data } = await api.get('/auth/setup-status')
+    needsSetup.value = data.needsSetup
+  } catch (e) {
+    console.error('Ошибка проверки статуса системы', e)
+  }
+})
+
+async function handleSetup() {
+  if (!setupForm.value.username.trim() || !setupForm.value.password.trim()) {
+    error.value = 'Заполните логин и пароль'
+    return
+  }
+
+  setupLoading.value = true
+  error.value = null
+
+  try {
+    await api.post('/auth/setup', setupForm.value)
+    needsSetup.value = false
+    username.value = setupForm.value.username
+    password.value = ''
+    alert('Администратор успешно создан! Теперь войдите в систему.')
+  } catch {
+    error.value = 'Ошибка при создании администратора'
+  } finally {
+    setupLoading.value = false
+  }
+}
 
 function parseJwt(token: string) {
   try {
@@ -105,60 +145,131 @@ function fillDemo(role: string) {
       <div class="login__header">
         <component :is="IconLogo" class="login__logo" />
         <h1 class="login__title">EAM System</h1>
-        <p class="login__subtitle">Управление производственными активами</p>
+        <p class="login__subtitle">
+          {{ needsSetup ? 'Первый запуск системы' : 'Управление производственными активами' }}
+        </p>
       </div>
+      <form v-if="needsSetup" class="login__form" @submit.prevent="handleSetup">
+        <p style="font-size: 13px; color: #64748b; margin-bottom: 8px; text-align: center">
+          Создайте учетную запись главного администратора
+        </p>
 
-      <form class="login__form" @submit.prevent="handleLogin">
         <div class="login__field">
-          <label class="login__label" for="username">Логин</label>
+          <label class="login__label">Логин</label>
           <input
-            id="username"
-            v-model="username"
+            v-model="setupForm.username"
             type="text"
             class="login__input"
-            placeholder="Введите логин"
-            autocomplete="username"
-            :disabled="loading"
+            placeholder="admin"
+            required
           />
         </div>
-
         <div class="login__field">
-          <label class="login__label" for="password">Пароль</label>
+          <label class="login__label">Пароль</label>
           <input
-            id="password"
-            v-model="password"
+            v-model="setupForm.password"
             type="password"
             class="login__input"
-            placeholder="Введите пароль"
-            autocomplete="current-password"
-            :disabled="loading"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+        <div class="login__field">
+          <label class="login__label">Фамилия</label>
+          <input
+            v-model="setupForm.lastName"
+            type="text"
+            class="login__input"
+            placeholder="Иванов"
+            required
+          />
+        </div>
+        <div class="login__field">
+          <label class="login__label">Имя</label>
+          <input
+            v-model="setupForm.firstName"
+            type="text"
+            class="login__input"
+            placeholder="Иван"
+            required
+          />
+        </div>
+        <div class="login__field">
+          <label class="login__label">Email</label>
+          <input
+            v-model="setupForm.email"
+            type="email"
+            class="login__input"
+            placeholder="admin@eam.local"
+            required
           />
         </div>
 
         <div v-if="error" class="login__error">
-          <span class="login__error-icon">⚠️</span>
-          {{ error }}
+          <span class="login__error-icon">⚠️</span> {{ error }}
         </div>
 
-        <button type="submit" class="login__btn" :disabled="loading">
-          <span v-if="loading" class="login__spinner"></span>
-          <span v-else>Войти</span>
+        <button type="submit" class="login__btn" :disabled="setupLoading">
+          <span v-if="setupLoading" class="login__spinner"></span>
+          <span v-else>Создать администратора</span>
         </button>
       </form>
 
-      <div class="login__demo">
-        <div class="login__demo-title">Демо-доступы:</div>
-        <div class="login__demo-buttons">
-          <button type="button" class="login__demo-btn" @click="fillDemo('ADMIN')">Админ</button>
-          <button type="button" class="login__demo-btn" @click="fillDemo('MASTER')">Мастер</button>
-          <button type="button" class="login__demo-btn" @click="fillDemo('TECHNICIAN')">
-            Механик
+      <template v-else>
+        <form class="login__form" @submit.prevent="handleLogin">
+          <div class="login__field">
+            <label class="login__label" for="username">Логин</label>
+            <input
+              id="username"
+              v-model="username"
+              type="text"
+              class="login__input"
+              placeholder="Введите логин"
+              autocomplete="username"
+              :disabled="loading"
+            />
+          </div>
+
+          <div class="login__field">
+            <label class="login__label" for="password">Пароль</label>
+            <input
+              id="password"
+              v-model="password"
+              type="password"
+              class="login__input"
+              placeholder="Введите пароль"
+              autocomplete="current-password"
+              :disabled="loading"
+            />
+          </div>
+
+          <div v-if="error" class="login__error">
+            <span class="login__error-icon">⚠️</span>
+            {{ error }}
+          </div>
+
+          <button type="submit" class="login__btn" :disabled="loading">
+            <span v-if="loading" class="login__spinner"></span>
+            <span v-else>Войти</span>
           </button>
-          <button type="button" class="login__demo-btn" @click="fillDemo('REQUESTER')">
-            Заявитель
-          </button>
+        </form>
+
+        <div class="login__demo">
+          <div class="login__demo-title">Демо-доступы:</div>
+          <div class="login__demo-buttons">
+            <button type="button" class="login__demo-btn" @click="fillDemo('ADMIN')">Админ</button>
+            <button type="button" class="login__demo-btn" @click="fillDemo('MASTER')">
+              Мастер
+            </button>
+            <button type="button" class="login__demo-btn" @click="fillDemo('TECHNICIAN')">
+              Механик
+            </button>
+            <button type="button" class="login__demo-btn" @click="fillDemo('REQUESTER')">
+              Заявитель
+            </button>
+          </div>
         </div>
-      </div>
+      </template>
     </div>
   </div>
 </template>
