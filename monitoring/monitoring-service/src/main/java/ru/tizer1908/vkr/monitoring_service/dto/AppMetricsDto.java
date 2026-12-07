@@ -8,9 +8,9 @@ public class AppMetricsDto {
 	private Health health;
 	private Integer uptimeSeconds;
 	private String version;
-	private Integer httpRequestsPerSecond;
-	private Integer httpAvgResponseTimeMs;
-	private Integer errorRatePercentage;
+	private Double httpRequestsPerSecond;
+	private Double httpAvgResponseTimeMs;
+	private Double errorRatePercentage;
 }
 
 
