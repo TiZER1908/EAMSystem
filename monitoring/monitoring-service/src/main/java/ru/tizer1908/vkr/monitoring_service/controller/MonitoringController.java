@@ -16,7 +16,7 @@ public class MonitoringController {
 	
 	private final MonitoringService monitoringService;
 	
-	@GetMapping()
+	@GetMapping("/data")
 	public MonitoringDataDto getSetupStatus(
 			@RequestHeader(value = "Authorization", required = false) String authHeader) {
 		String userToken = null;

@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class MonitoringDataDto {
-	private ClusterViewDto claster;
+	private ClusterViewDto cluster;
 	private AppMetricsDto app;
 	private ResourceMetricsDto resources;
 	private List<MonitoringEventDto> events;

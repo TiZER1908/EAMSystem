@@ -64,7 +64,7 @@ public class MonitoringService {
         }
     }
 	
-	public ClusterViewDto checkClaster() {
+	public ClusterViewDto checkCluster() {
 		ClusterViewDto dto = new ClusterViewDto();
 			try {	
 			ClusterDto cluster = restTemplate.getForObject(patroniUrl + "/cluster", ClusterDto.class);
@@ -235,7 +235,7 @@ public class MonitoringService {
 	    HttpEntity<String> entity = new HttpEntity<>(headers);
 	    
 		MonitoringDataDto data = new MonitoringDataDto();
-		data.setClaster(checkClaster());
+		data.setCluster(checkCluster());
 		data.setApp(checkAppMetrics(entity));
 		data.setResources(checkResourceMetrics(entity));
 		List<MonitoringEventDto> events = monitoringEventRepository.findAll().stream()
