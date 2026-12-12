@@ -361,6 +361,7 @@ export interface MonitoringData {
     maxReplicationLagMb: number
     haproxyStatus: 'UP' | 'DOWN'
     nodes: ClusterNode[]
+    isPaused: boolean
   }
   app: AppMetrics
   resources: ResourceMetrics
@@ -382,4 +383,11 @@ export interface ReportData {
   title: string
   headers: string[]
   rows: string[][]
+}
+
+export interface EventFilter {
+  search: string
+  type: string
+  page: number
+  size: number
 }
