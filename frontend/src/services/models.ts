@@ -365,7 +365,6 @@ export interface MonitoringData {
   }
   app: AppMetrics
   resources: ResourceMetrics
-  events: MonitoringEvent[]
 }
 
 export type ReportType =
