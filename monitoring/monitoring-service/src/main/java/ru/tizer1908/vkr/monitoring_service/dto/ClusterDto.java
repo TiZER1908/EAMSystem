@@ -11,4 +11,5 @@ import lombok.Data;
 public class ClusterDto {
 	private String scope;
     private List<MemberDto> members;
+    private Boolean pause;
 }

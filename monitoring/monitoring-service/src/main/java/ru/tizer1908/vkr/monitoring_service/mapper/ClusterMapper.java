@@ -13,7 +13,7 @@ public class ClusterMapper {
 		node.setName(member.getName());
 		node.setRole(NodeRole.valueOf(role.substring(0, 1).toUpperCase() + role.substring(1)));
 		node.setState(NodeState.valueOf(member.getState()));
-		node.setLagMb(lag != null ? lag/1048576 : null);
+		node.setLagMb(lag != null ? Math.round((lag/1048576) * 100.0) / 100.0 : null);
 		return node;
 	}
 }

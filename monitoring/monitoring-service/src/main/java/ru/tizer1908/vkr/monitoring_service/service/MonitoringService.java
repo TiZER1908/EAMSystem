@@ -63,6 +63,7 @@ public class MonitoringService {
             return "DOWN"; 
         }
     }
+    
 	
 	public ClusterViewDto checkCluster() {
 		ClusterViewDto dto = new ClusterViewDto();
@@ -91,11 +92,15 @@ public class MonitoringService {
 			
 			dto.setLeader(leader.getName());
 			dto.setReplicasCount(replicaCount);
-			dto.setMaxReplicationLagMb(maxLagMB/1048576);
+			dto.setMaxReplicationLagMb(Math.round((maxLagMB/1048576) * 100.0) / 100.0);
 			dto.setHaproxyStatus(Health.valueOf(getHaproxyStatus()));
 			dto.setNodes(members.stream()
 					.map(ClusterMapper::toNodeDto)
 					.toList());
+			dto.setIsPaused(cluster.getPause() != null ? 
+					cluster.getPause() : 
+					false );
+			
 	        return dto;
 		} catch (ResourceAccessException e) {
 			dto.setHaproxyStatus(Health.valueOf(getHaproxyStatus()));

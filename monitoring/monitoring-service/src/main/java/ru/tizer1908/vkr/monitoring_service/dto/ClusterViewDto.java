@@ -12,4 +12,5 @@ public class ClusterViewDto {
 	private Double maxReplicationLagMb;
 	private Health haproxyStatus;
 	private List<ClusterNodeDto> nodes;
+	private Boolean isPaused;
 }
