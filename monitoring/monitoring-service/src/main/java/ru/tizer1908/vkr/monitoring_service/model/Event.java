@@ -18,7 +18,7 @@ import ru.tizer1908.vkr.monitoring_service.model.enums.EventType;
 @Entity
 @Table(name = "monitoring_events")
 @Data
-public class MonitoringEvent {
+public class Event {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;

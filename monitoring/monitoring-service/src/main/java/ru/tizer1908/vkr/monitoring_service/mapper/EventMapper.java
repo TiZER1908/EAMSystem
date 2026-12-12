@@ -1,10 +1,10 @@
 package ru.tizer1908.vkr.monitoring_service.mapper;
 
 import ru.tizer1908.vkr.monitoring_service.dto.MonitoringEventDto;
-import ru.tizer1908.vkr.monitoring_service.model.MonitoringEvent;
+import ru.tizer1908.vkr.monitoring_service.model.Event;
 
-public class MonitoringEventMapper {
-	public static MonitoringEventDto toDto(MonitoringEvent event) {
+public class EventMapper {
+	public static MonitoringEventDto toDto(Event event) {
 		MonitoringEventDto dto = new MonitoringEventDto();
 		dto.setId(event.getId());
 		dto.setTimestamp(event.getTimestamp());

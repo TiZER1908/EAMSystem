@@ -9,7 +9,7 @@ public class ClusterMapper {
 	public static ClusterNodeDto toNodeDto(MemberDto member) {
 		ClusterNodeDto node = new ClusterNodeDto();
 		String role = member.getRole();
-		Double lag = member.getLag() != null ? (double) member.getLag() : null;
+		Double lag = member.getLag() != null ? (double) member.getLagAsLong() : null;
 		node.setName(member.getName());
 		node.setRole(NodeRole.valueOf(role.substring(0, 1).toUpperCase() + role.substring(1)));
 		node.setState(NodeState.valueOf(member.getState()));

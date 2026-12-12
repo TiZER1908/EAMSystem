@@ -9,8 +9,8 @@ import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.monitoring_service.dto.AppMetricsDto;
@@ -23,26 +23,42 @@ import ru.tizer1908.vkr.monitoring_service.dto.MetricsDto;
 import ru.tizer1908.vkr.monitoring_service.dto.MonitoringDataDto;
 import ru.tizer1908.vkr.monitoring_service.dto.ResourceMetricsDto;
 import ru.tizer1908.vkr.monitoring_service.mapper.ClusterMapper;
-import ru.tizer1908.vkr.monitoring_service.mapper.MonitoringEventMapper;
 import ru.tizer1908.vkr.monitoring_service.model.enums.Health;
-import ru.tizer1908.vkr.monitoring_service.dto.MonitoringEventDto;
-import ru.tizer1908.vkr.monitoring_service.repository.MonitoringEventRepository;
+import ru.tizer1908.vkr.monitoring_service.repository.EventRepository;
 
 @Service
 @RequiredArgsConstructor
 public class MonitoringService {
-	private final RestTemplate restTemplate = new RestTemplate();
+	private final RestTemplate restTemplate;
 	
-	public final MonitoringEventRepository monitoringEventRepository;
+	public final EventRepository monitoringEventRepository;
 	
 	@Value("${monitoring.urls.eam-backend}")
     private String backendUrl;
-
+    
     @Value("${monitoring.urls.patroni-pg1}")
-    private String patroniUrl;
+    private String patroniPg1Url;
+    
+    @Value("${monitoring.urls.patroni-pg2}")
+    private String patroniPg2Url;
+    
+    @Value("${monitoring.urls.patroni-pg3}")
+    private String patroniPg3Url;
     
     @Value("${monitoring.urls.haproxy-status}")
     private String haproxyStatusUrl;
+    
+    public String getPatroniUrl() {
+    	try {
+    		restTemplate.getForObject(patroniPg1Url + "/cluster", ClusterDto.class);
+    		return patroniPg1Url;
+    	} catch (Exception e) {}
+    	try {
+    		restTemplate.getForObject(patroniPg2Url + "/cluster", ClusterDto.class);
+    		return patroniPg2Url;
+    	} catch (Exception e) {}
+    	return patroniPg3Url;
+    }
     
     public String getHaproxyStatus() {
         try {
@@ -68,8 +84,14 @@ public class MonitoringService {
 	public ClusterViewDto checkCluster() {
 		ClusterViewDto dto = new ClusterViewDto();
 			try {	
-			ClusterDto cluster = restTemplate.getForObject(patroniUrl + "/cluster", ClusterDto.class);
+			ClusterDto cluster = restTemplate.getForObject(getPatroniUrl() + "/cluster", ClusterDto.class);
 			var members = cluster.getMembers();
+			
+			if (members.size() < 3) {
+				members = fillMissingNodes(members);
+			}
+			
+			members.sort(Comparator.comparing(MemberDto::getName)); 
 			
 			MemberDto leader = members.stream()
 					.filter(u -> "leader".equals(u.getRole()))
@@ -84,10 +106,8 @@ public class MonitoringService {
 					.count();
 			
 			double maxLagMB = members.stream()
-					.map(MemberDto::getLag)
-				    .filter(Objects::nonNull) 
-				    .mapToLong(Long::longValue)
-				    .max()
+					.map(MemberDto::getLagAsLong)
+				    .max(Long::compareTo)
 				    .orElse(0L);
 			
 			dto.setLeader(leader.getName());
@@ -106,6 +126,29 @@ public class MonitoringService {
 			dto.setHaproxyStatus(Health.valueOf(getHaproxyStatus()));
 			return dto; 
         }
+	}
+	
+	private List<MemberDto> fillMissingNodes(List<MemberDto> members) {
+	    List<String> expectedNodes = List.of("pg1", "pg2", "pg3");
+	    for (String nodeName : expectedNodes) {
+	        boolean isPresent = members.stream().anyMatch(m -> nodeName.equals(m.getName()));
+	        
+	        if (!isPresent) {
+	            MemberDto missingNode = new MemberDto();
+	            missingNode.setName(nodeName);
+	            missingNode.setRole("Replica");  
+	            missingNode.setState("stopped"); 
+	            missingNode.setLag("unknown");
+	            
+	            int targetIndex = expectedNodes.indexOf(nodeName);
+	            if (targetIndex >= members.size()) {
+	                members.add(missingNode);
+	            } else {
+	                members.add(targetIndex, missingNode);
+	            }
+	        }
+	    }
+	    return members;
 	}
 	
 	public AppMetricsDto checkAppMetrics(HttpEntity<String> entity) {
@@ -243,9 +286,6 @@ public class MonitoringService {
 		data.setCluster(checkCluster());
 		data.setApp(checkAppMetrics(entity));
 		data.setResources(checkResourceMetrics(entity));
-		List<MonitoringEventDto> events = monitoringEventRepository.findAll().stream()
-				.map(MonitoringEventMapper::toDto).toList();
-		data.setEvents(events);
 		return data;
 	}
 }

@@ -2,14 +2,13 @@ package ru.tizer1908.vkr.monitoring_service.service;
 
 import java.util.Map;
 
-import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import lombok.RequiredArgsConstructor;
 import ru.tizer1908.vkr.monitoring_service.exception.ValidationException;
+import ru.tizer1908.vkr.monitoring_service.model.enums.EventType;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
@@ -31,9 +30,9 @@ public class CorrectionService {
     private String haproxyStatusUrl;
     
     private final MonitoringService monitoringService;
+    private final EventService eventService;
     
-    private final RestTemplate restTemplate = new RestTemplate(
-    		new HttpComponentsClientHttpRequestFactory(HttpClients.createDefault()));
+    private final RestTemplate restTemplate;
     
     private final ObjectMapper objectMapper = new ObjectMapper();
     
@@ -67,6 +66,8 @@ public class CorrectionService {
 				Map.of("leader", currentLeader, "candidate", targetNode));
 		try {
             restTemplate.postForEntity(url, jsonBody, String.class);
+            eventService.log(EventType.WARNING, 
+            		"Лидера кластера узла переключили с " + currentLeader + " на " + targetNode);
         } catch (Exception e) {
             throw new RuntimeException("Ошибка при переключении: " + e.getMessage());
         }
@@ -76,6 +77,8 @@ public class CorrectionService {
 		String url = getNodeUrl(targetNode, "/restart");
 		try {
             restTemplate.postForEntity(url, null, String.class);
+            eventService.log(EventType.INFO, 
+            		"Узел " + targetNode + " в кластере был перезапущен");
         } catch (Exception e) {
             throw new RuntimeException("Ошибка при перезапуске узла: " + e.getMessage());
         }
@@ -89,6 +92,13 @@ public class CorrectionService {
 				Map.of("pause", pause));
 		try {
             restTemplate.patchForObject(url, jsonBody, String.class);
+            if (pause) {
+            	eventService.log(EventType.WARNING, 
+                		"Кластер поставлен на паузу. Автоматическое переключение при сбоях отключено");
+            } else {
+            	eventService.log(EventType.INFO, 
+                		"Кластер возобновил работу. Автоматическое переключение активно");
+            }
         } catch (Exception e) {
             throw new RuntimeException("Ошибка при паузе Patroni: " + e.getMessage());
         }
@@ -99,6 +109,8 @@ public class CorrectionService {
 		Map<String, String> body = Map.of("candidate", targetNode);
 		try {
             restTemplate.postForEntity(url, body, String.class);
+            eventService.log(EventType.WARNING, 
+            		"Лидера кластера узла принудительно переключили на " + targetNode);
         } catch (Exception e) {
         	throw new RuntimeException("Ошибка при переключении: " + e.getMessage());
         }
