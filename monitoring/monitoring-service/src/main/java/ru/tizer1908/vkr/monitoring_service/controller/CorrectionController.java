@@ -28,7 +28,7 @@ public class CorrectionController {
 		correctionService.restartNode(targetNode);
 	}
 	
-	@PutMapping("/pause")
+	@PatchMapping("/pause")
 	public void pauseNode(@RequestParam Boolean isPaused) {
 		correctionService.pausePatroni(isPaused);
 	}
