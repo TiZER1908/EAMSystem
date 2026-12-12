@@ -25,7 +25,7 @@ export const monitoringService = {
   },
 
   async togglePause(isPaused: boolean): Promise<void> {
-    await api.put('/correction/pause', null, {
+    await api.patch('/correction/pause', null, {
       params: { isPaused },
     })
   },
