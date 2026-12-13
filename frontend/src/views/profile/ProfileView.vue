@@ -3,7 +3,15 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { userService } from '@/services/userService'
-import type { User, RequestView, WorkOrderView, AssetView } from '@/services/models.ts'
+import type {
+  User,
+  RequestView,
+  WorkOrderView,
+  AssetView,
+  RequestStatus,
+  WorkOrderStatus,
+  AssetStatus,
+} from '@/services/models.ts'
 import { requestService } from '@/services/requestService'
 import { workOrderService } from '@/services/workOrderService'
 import { assetService } from '@/services/assetService'
@@ -30,17 +38,42 @@ const passwordError = ref<string | null>(null)
 
 const loadingTab = ref(false)
 
+const reqSearch = ref('')
+const reqStatus = ref<RequestStatus | 'ALL'>('ALL')
 const userRequests = ref<RequestView[]>([])
 const reqPage = ref(1)
 const totalReqPages = ref(1)
 
+const woSearch = ref('')
+const woStatus = ref<WorkOrderStatus | 'ALL'>('ALL')
 const userWorkOrders = ref<WorkOrderView[]>([])
 const woPage = ref(1)
 const totalWoPages = ref(1)
 
+const assetSearch = ref('')
+const assetStatus = ref<AssetStatus | 'ALL'>('ALL')
 const userAssets = ref<AssetView[]>([])
 const assetPage = ref(1)
 const totalAssetPages = ref(1)
+
+let searchTimeout: ReturnType<typeof setTimeout>
+function debounceLoad() {
+  clearTimeout(searchTimeout)
+  searchTimeout = setTimeout(() => {
+    if (activeTab.value === 'requests') reqPage.value = 1
+    if (activeTab.value === 'workOrders') woPage.value = 1
+    if (activeTab.value === 'assets') assetPage.value = 1
+    loadTabData()
+  }, 300)
+}
+
+watch([reqSearch, woSearch, assetSearch], () => debounceLoad())
+watch([reqStatus, woStatus, assetStatus], () => {
+  if (activeTab.value === 'requests') reqPage.value = 1
+  if (activeTab.value === 'workOrders') woPage.value = 1
+  if (activeTab.value === 'assets') assetPage.value = 1
+  loadTabData()
+})
 
 const targetUserId = computed(() => {
   const id = route.params.id
@@ -82,8 +115,8 @@ async function loadTabData() {
   try {
     if (activeTab.value === 'requests') {
       const res = await requestService.getRequests({
-        search: '',
-        status: 'ALL',
+        search: reqSearch.value,
+        status: reqStatus.value,
         priority: 'ALL',
         authorId: profile.value.id,
         page: reqPage.value,
@@ -93,30 +126,24 @@ async function loadTabData() {
       totalReqPages.value = Math.ceil(res.totalElements / 5)
     } else if (activeTab.value === 'workOrders') {
       let res
-      if (currentUserRole.value == 'TECHNICIAN') {
-        res = await workOrderService.getWorkOrders({
-          search: '',
-          status: 'ALL',
-          technicianId: profile.value.id,
-          page: woPage.value,
-          size: 5,
-        })
-      } else {
-        res = await workOrderService.getWorkOrders({
-          search: '',
-          status: 'ALL',
-          masterId: profile.value.id,
-          page: woPage.value,
-          size: 5,
-        })
+      const filter = {
+        search: woSearch.value,
+        status: woStatus.value,
+        page: woPage.value,
+        size: 5,
       }
 
+      if (profile.value.role === 'TECHNICIAN') {
+        res = await workOrderService.getWorkOrders({ ...filter, technicianId: profile.value.id })
+      } else {
+        res = await workOrderService.getWorkOrders({ ...filter, masterId: profile.value.id })
+      }
       userWorkOrders.value = res.content
       totalWoPages.value = Math.ceil(res.totalElements / 5)
     } else if (activeTab.value === 'assets') {
       const res = await assetService.getAssets({
-        search: '',
-        status: 'ALL',
+        search: assetSearch.value,
+        status: assetStatus.value,
         responsibleUserId: profile.value.id,
         page: assetPage.value,
         size: 5,
@@ -423,6 +450,23 @@ function assetStatusLabel(status: string): string {
 
         <div class="tab-content">
           <div v-if="activeTab === 'requests'">
+            <div class="tab-filters">
+              <input
+                v-model="reqSearch"
+                type="text"
+                class="filter-input"
+                placeholder="Поиск по описанию или оборудованию..."
+              />
+              <select v-model="reqStatus" class="filter-select">
+                <option value="ALL">Все статусы</option>
+                <option value="NEW">Новая</option>
+                <option value="ACCEPTED">Принята</option>
+                <option value="IN_PROGRESS">В работе</option>
+                <option value="CLOSED">Закрыта</option>
+                <option value="REJECTED">Отклонена</option>
+                <option value="CANCELLED">Отменена</option>
+              </select>
+            </div>
             <div v-if="loadingTab" class="text-center">Загрузка заявок...</div>
             <template v-else>
               <table v-if="userRequests.length > 0" class="mini-table">
@@ -477,6 +521,23 @@ function assetStatusLabel(status: string): string {
           </div>
 
           <div v-if="activeTab === 'workOrders'">
+            <div class="tab-filters">
+              <input
+                v-model="woSearch"
+                type="text"
+                class="filter-input"
+                placeholder="Поиск по оборудованию..."
+              />
+              <select v-model="woStatus" class="filter-select">
+                <option value="ALL">Все статусы</option>
+                <option value="DRAFT">Черновик</option>
+                <option value="ASSIGNED">Назначен</option>
+                <option value="IN_PROGRESS">В работе</option>
+                <option value="COMPLETED">Выполнен</option>
+                <option value="CLOSED">Закрыт</option>
+                <option value="CANCELLED">Отменён</option>
+              </select>
+            </div>
             <div v-if="loadingTab" class="text-center">Загрузка нарядов...</div>
             <template v-else>
               <table v-if="userWorkOrders.length > 0" class="mini-table">
@@ -531,6 +592,21 @@ function assetStatusLabel(status: string): string {
           </div>
 
           <div v-if="activeTab === 'assets'">
+            <div class="tab-filters">
+              <input
+                v-model="assetSearch"
+                type="text"
+                class="filter-input"
+                placeholder="Поиск по названию или инв. номеру..."
+              />
+              <select v-model="assetStatus" class="filter-select">
+                <option value="ALL">Все статусы</option>
+                <option value="ACTIVE">В работе</option>
+                <option value="UNDER_REPAIR">На ремонте</option>
+                <option value="INACTIVE">Неактивен</option>
+                <option value="DECOMMISSIONED">Списано</option>
+              </select>
+            </div>
             <div v-if="loadingTab" class="text-center">Загрузка активов...</div>
             <template v-else>
               <table v-if="userAssets.length > 0" class="mini-table">
@@ -796,7 +872,6 @@ function assetStatusLabel(status: string): string {
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   overflow: hidden;
-  margin-top: 20px;
 }
 
 .tabs-header {
@@ -1164,5 +1239,43 @@ function assetStatusLabel(status: string): string {
 
 .table-row:hover {
   background: #f8fafc;
+}
+
+.tab-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1e293b;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.filter-select {
+  width: 180px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1e293b;
+  font-family: inherit;
+  background: #fff;
+  transition: border-color 0.15s ease;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 </style>

@@ -400,7 +400,9 @@ function toggleTask(taskId: number) {
                 </div>
               </div>
               <span v-else-if="workOrder.technician" class="info-text">
-                {{ formatFIO(workOrder.technician) }}
+                <router-link :to="`/users/${workOrder.technician.id}`" class="info-link">
+                  {{ formatFIO(workOrder.technician) }}
+                </router-link>
               </span>
               <span v-else class="info-text text-muted">Не назначен</span>
             </div>
