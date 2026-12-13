@@ -132,6 +132,8 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 		
 		User master = userRepository.findByUsername(username)
 				.orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
+		User technician = userRepository.findById(dto.getTechnicianId()).orElse(null);
+		workOrder.setTechnician(technician);
 		workOrder.setMaster(master);
 		workOrder.setStatus(WorkOrderStatus.DRAFT);
 		workOrder.setPlannedStartDate(dto.getPlannedStartDate());
@@ -145,6 +147,8 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	public WorkOrderDto updateWorkOrder(Long id, WorkOrderDto dto) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
+		User technician = userRepository.findById(dto.getTechnicianId()).orElse(null);
+		workOrder.setTechnician(technician);
 		workOrder.setPlannedStartDate(dto.getPlannedStartDate());
 		workOrder.setPlannedEndDate(dto.getPlannedEndDate());
 		return WorkOrderMapper.toViewDto(workOrderRepository.save(workOrder));
