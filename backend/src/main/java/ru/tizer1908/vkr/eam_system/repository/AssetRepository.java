@@ -26,9 +26,11 @@ public interface AssetRepository extends JpaRepository<Asset, Long>  {
 			"(:search IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', :search, '%')) " +
 		       " OR LOWER(a.inventoryNumber) LIKE LOWER(CONCAT('%', :search, '%')) " +
 		       " OR LOWER(a.serialNumber) LIKE LOWER(CONCAT('%', :search, '%'))) " +
-		       "AND (:status IS NULL OR a.status = :status)")
+		       "AND (:status IS NULL OR a.status = :status) " +
+		       "AND (:responsibleUserId IS NULL OR a.responsibleUser.id = :responsibleUserId) ")
 	Page<Asset> findAllWithFilters(@Param("search") String search,
 	                               @Param("status") AssetStatus status,
+	                               @Param("responsibleUserId") Long responsibleUserId,
 	                               Pageable pageable);
 	
 	@EntityGraph(attributePaths = {"assetType", "location", "responsibleUser"})

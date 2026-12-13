@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import ru.tizer1908.vkr.eam_system.dto.UserDto;
 import ru.tizer1908.vkr.eam_system.model.User;
 
 @Service
@@ -24,10 +25,11 @@ public class JwtService {
 	@Value("${jwt.expiration}")
 	private long expiration;
 	
-	public String generateToken(UserDetails userDetails, User user) {
+	public String generateToken(UserDetails userDetails, UserDto user) {
 		String role = userDetails.getAuthorities().iterator().next().getAuthority();
 		return Jwts.builder()
 				.subject(userDetails.getUsername())
+				.claim("id",  user.getId())
 				.claim("role", role)
 				.claim("lastName", user.getLastName())
 	            .claim("firstName", user.getFirstName())

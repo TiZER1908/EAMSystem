@@ -75,7 +75,11 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	    }
 	    String search = (filter.getSearch() != null && !filter.getSearch().isBlank())
 	            ? filter.getSearch().trim()	: "";
-	    Page<WorkOrder> workOrderPage = workOrderRepository.findAllWithFilters(search, status, filter.getTechnicianId(), pageable);
+	    Page<WorkOrder> workOrderPage = workOrderRepository.findAllWithFilters(search, 
+	    		status, 
+	    		filter.getTechnicianId(), 
+	    		filter.getMasterId(), 
+	    		pageable);
 		return workOrderPage.map(WorkOrderMapper::toViewDto);
 	}
 

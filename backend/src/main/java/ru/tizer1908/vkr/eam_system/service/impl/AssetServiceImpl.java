@@ -56,7 +56,7 @@ public class AssetServiceImpl implements AssetService{
 	    }
 	    String search = (filter.getSearch() != null && !filter.getSearch().isBlank())
 	            ? filter.getSearch().trim()	: "";
-	    Page<Asset> assetsPage = assetRepository.findAllWithFilters(search, status, pageable);
+	    Page<Asset> assetsPage = assetRepository.findAllWithFilters(search, status, filter.getResponsibleUserId(), pageable);
 	    
 		return assetsPage.map(AssetMapper::toViewDto);
 	}

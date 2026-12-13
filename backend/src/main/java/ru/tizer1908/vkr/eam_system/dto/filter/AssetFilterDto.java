@@ -6,6 +6,7 @@ import lombok.Data;
 public class AssetFilterDto {
 	private String search;
 	private String status;
+	private Long responsibleUserId;
 	private int page = 1;
 	private int size = 10;
 }

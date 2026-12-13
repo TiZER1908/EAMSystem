@@ -6,6 +6,7 @@ import lombok.Data;
 public class WorkOrderFilterDto {
 	private String search;
 	private String status;
+	private Long masterId;
 	private Long technicianId;
 	private int page = 1;
 	private int size = 10;

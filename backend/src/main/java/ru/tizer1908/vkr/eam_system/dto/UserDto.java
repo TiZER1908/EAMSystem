@@ -20,5 +20,4 @@ public class UserDto {
 	private UserStatus status;
 	private LocalDateTime createdAt;
 	private LocalDateTime updatedAt;
-	
 }

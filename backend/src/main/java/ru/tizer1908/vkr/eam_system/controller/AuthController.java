@@ -40,7 +40,7 @@ public class AuthController {
 		Authentication authentication = authenticationManager.authenticate(
 			new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 		UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-		User user = userService.findByUsername(userDetails.getUsername());      
+		UserDto user = userService.findByUsername(userDetails.getUsername());      
 		String token = jwtService.generateToken(userDetails, user);
 		return new LoginResponse(token);
 		} catch (AuthenticationException e) {
