@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
+import ru.tizer1908.vkr.monitoring_service.dto.HealthDto;
 import ru.tizer1908.vkr.monitoring_service.dto.MonitoringDataDto;
 import ru.tizer1908.vkr.monitoring_service.service.MonitoringService;
 
@@ -24,5 +25,10 @@ public class MonitoringController {
             userToken = authHeader.substring(7); 
         }
 	    return monitoringService.checkSystem(userToken);
+	}
+	
+	@GetMapping("/health/eam")
+	public HealthDto getHealthEAM() {
+		return monitoringService.getHealthEAM();
 	}
 }

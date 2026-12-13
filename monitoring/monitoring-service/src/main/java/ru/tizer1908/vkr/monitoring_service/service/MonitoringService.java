@@ -151,6 +151,19 @@ public class MonitoringService {
 	    return members;
 	}
 	
+	public HealthDto getHealthEAM() {
+		try {
+			return restTemplate.exchange(
+		            backendUrl + "/actuator/health",
+		            HttpMethod.GET, null, HealthDto.class
+		        ).getBody(); 
+		} catch (Exception e) {
+			HealthDto health = new HealthDto();
+			health.setStatus(Health.DOWN);
+			return health;
+		}
+	}
+	
 	public AppMetricsDto checkAppMetrics(HttpEntity<String> entity) {
 		AppMetricsDto metrics = new AppMetricsDto();
 		try {
