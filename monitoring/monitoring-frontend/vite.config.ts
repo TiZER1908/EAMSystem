@@ -17,9 +17,10 @@ export default defineConfig({
   server: {
     port: 5174,
     proxy: {
-      '/api': {
+      '/monitoring-api': {
         target: 'http://localhost:8081',
         changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/monitoring-api/, '/api'),
       },
     },
   },

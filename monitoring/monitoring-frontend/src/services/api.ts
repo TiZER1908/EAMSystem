@@ -2,7 +2,7 @@ import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: '/monitoring-api',
   headers: {
     'Content-Type': 'application/json',
   },

@@ -1,3 +1,5 @@
+name: eam-system
+
 include:
   - path: ./database/docker-compose.yml
 
@@ -6,12 +8,12 @@ services:
     build: ./backend
     container_name: eam-backend
     networks:
-      - patroni_net 
+      - patroni_net
     ports:
       - "8080:8080"
     depends_on:
       haproxy:
-        condition: service_healthy 
+        condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: ${DB_URL}
       SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
@@ -19,14 +21,42 @@ services:
       JWT_SECRET: ${JWT_SECRET}
 
   frontend:
-    build: ./frontend
+    build: 
+      context: ./frontend
+      args:
+        - VITE_MONITORING_URL=/monitoring-ui
     container_name: eam-frontend
     networks:
-      - patroni_net 
+      - patroni_net
     ports:
-      - "80:80" 
+      - "80:80"
     depends_on:
       - backend
+      - monitoring-frontend 
 
-volumes:
-  pg_data:
+  monitoring-backend:
+    build: ./monitoring/monitoring-service
+    container_name: monitoring-backend
+    networks:
+      - patroni_net
+    ports:
+      - "8081:8081" 
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:sqlite:/app/monitoring.db
+      JWT_SECRET: ${JWT_SECRET} 
+      MONITORING_URLS_EAM_BACKEND: ${EAM_BACKEND}
+      MONITORING_URLS_PATRONI_PG1: ${PATRONI_PG1}
+      MONITORING_URLS_PATRONI_PG2: ${PATRONI_PG2}
+      MONITORING_URLS_PATRONI_PG3: ${PATRONI_PG3}
+      MONITORING_URLS_HAPROXY_STATUS: ${HAPROXY_STATUS}
+
+  monitoring-frontend:
+    build: 
+      context: ./monitoring/monitoring-frontend
+      args:
+        - VITE_EAM_URL=/
+    container_name: monitoring-frontend
+    networks:
+      - patroni_net
+    depends_on:
+      - monitoring-backend
