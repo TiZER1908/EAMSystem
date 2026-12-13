@@ -89,7 +89,7 @@ onMounted(async () => {
         size: 100,
       }),
       assetService.getAssets({ search: '', status: 'ALL', page: 1, size: 100 }),
-      userService.getUsers({ search: '', role: 'TECHNICIAN', page: 1, size: 100 }),
+      userService.getUsers({ search: '', status: 'ALL', role: 'TECHNICIAN', page: 1, size: 100 }),
     ])
     requests.value = reqResult.content
     assets.value = assetResult.content

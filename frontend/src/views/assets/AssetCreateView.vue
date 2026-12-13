@@ -89,7 +89,7 @@ onMounted(async () => {
     const [typesData, locationsData, usersData] = await Promise.all([
       dictionaryService.getAssetTypes(),
       dictionaryService.getLocations(),
-      userService.getUsers({ search: '', role: 'ALL', page: 1, size: 100 }),
+      userService.getUsers({ search: '', role: 'ALL', status: 'ALL', page: 1, size: 100 }),
     ])
     assetTypes.value = typesData
     locations.value = locationsData
