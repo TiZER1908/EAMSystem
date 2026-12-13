@@ -25,15 +25,16 @@ const size = ref(10)
 async function loadWorkOrders() {
   loading.value = true
   try {
-    const currentUserId = canSeeAll.value ? undefined : 1
+    const filterTechnicianId = role.value === 'TECHNICIAN' ? authStore.user?.id : undefined
 
     const result = await workOrderService.getWorkOrders({
       search: search.value,
       status: statusFilter.value,
-      technicianId: currentUserId,
+      technicianId: filterTechnicianId,
       page: page.value,
       size: size.value,
     })
+
     workOrders.value = result.content ?? []
     totalElements.value = result.totalElements
   } finally {

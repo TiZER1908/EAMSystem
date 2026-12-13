@@ -18,6 +18,7 @@ const loading = ref(true)
 
 const search = ref('')
 const roleFilter = ref<UserRole | 'ALL'>('ALL')
+const statusFilter = ref<UserStatus | 'ALL'>('ALL')
 const page = ref(1)
 const size = ref(10)
 
@@ -27,6 +28,7 @@ async function loadUsers() {
     const result = await userService.getUsers({
       search: search.value,
       role: roleFilter.value,
+      status: statusFilter.value,
       page: page.value,
       size: size.value,
     })

@@ -386,6 +386,7 @@ export const MOCK_MONITORING: MonitoringData = {
     maxReplicationLagMb: 0,
     haproxyStatus: 'UP',
     nodes: [{ name: 'pg1', role: 'Leader', state: 'running', lagMb: 0 }],
+    isPaused: false,
   },
   app: {
     health: 'UP',
@@ -403,7 +404,6 @@ export const MOCK_MONITORING: MonitoringData = {
     hikariMaxConnections: 10,
     hikariPendingConnections: 0,
   },
-  events: [{ id: 1, timestamp: '2026-10-17T10:05:00', type: 'INFO', message: 'Кластер работает' }],
 }
 
 export const MOCK_REPORT_MECHANICS: ReportData = {

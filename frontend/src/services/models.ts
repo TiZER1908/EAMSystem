@@ -199,6 +199,7 @@ export interface AuditLog {
 export interface AssetFilter {
   search: string
   status: AssetStatus | 'ALL'
+  responsibleUserId?: number
   page: number
   size: number
 }
@@ -215,12 +216,14 @@ export interface WorkOrderFilter {
   search: string
   status: WorkOrderStatus | 'ALL'
   technicianId?: number
+  masterId?: number
   page: number
   size: number
 }
 export interface UserFilter {
   search: string
   role: UserRole | 'ALL'
+  status: UserStatus | 'ALL'
   page: number
   size: number
 }

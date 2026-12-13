@@ -173,7 +173,7 @@ async function loadData() {
 
     if (isMasterOrAdmin.value) {
       const [usersData, spData] = await Promise.all([
-        userService.getUsers({ search: '', role: 'TECHNICIAN', page: 1, size: 100 }),
+        userService.getUsers({ search: '', status: 'ALL', role: 'TECHNICIAN', page: 1, size: 100 }),
         sparePartService.getSpareParts({ search: '', page: 1, size: 100 }),
       ])
       technicians.value = usersData.content

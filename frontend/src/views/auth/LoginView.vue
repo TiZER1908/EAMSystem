@@ -93,6 +93,7 @@ async function handleLogin() {
     localStorage.setItem('eam_token', token)
 
     const decoded = parseJwt(token)
+    const id = decoded?.id
     const role = decoded?.role || decoded?.roles?.[0] || 'REQUESTER'
     const userName = decoded?.sub || username.value
     const fullName = [decoded?.lastName, decoded?.firstName, decoded?.middleName]
@@ -100,6 +101,7 @@ async function handleLogin() {
       .join(' ')
 
     authStore.setAuth(token, {
+      id: id,
       username: userName,
       fullName: fullName || userName,
       role: role.replace('ROLE_', ''),
