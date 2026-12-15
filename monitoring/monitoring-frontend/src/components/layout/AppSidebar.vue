@@ -31,7 +31,7 @@ const allGroups: MenuGroup[] = [
         path: '/',
         label: 'Главная страница',
         icon: IconMain,
-        roles: ['ADMIN', 'MASTER', 'TECHNICIAN', 'REQUESTER'],
+        roles: ['ADMIN', 'USER'],
       },
     ],
   },
@@ -42,7 +42,7 @@ const allGroups: MenuGroup[] = [
         path: '/monitoring',
         label: 'Мониторинг',
         icon: IconMonitoring,
-        roles: ['ADMIN'],
+        roles: ['ADMIN', 'USER'],
       },
     ],
   },
@@ -60,7 +60,7 @@ const allGroups: MenuGroup[] = [
 ]
 
 const visibleGroups = computed<MenuGroup[]>(() => {
-  const role = authStore.user?.role ?? 'REQUESTER'
+  const role = authStore.user?.role ?? 'USER'
   return allGroups
     .map((group) => ({
       ...group,

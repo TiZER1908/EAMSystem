@@ -16,7 +16,7 @@ import lombok.Data;
 import ru.tizer1908.vkr.monitoring_service.model.enums.EventType;
 
 @Entity
-@Table(name = "monitoring_events")
+@Table(name = "events")
 @Data
 public class Event {
 	@Id

@@ -180,16 +180,6 @@ async function handleLogin() {
             required
           />
         </div>
-        <div class="login__field">
-          <label class="login__label">Email</label>
-          <input
-            v-model="setupForm.email"
-            type="email"
-            class="login__input"
-            placeholder="admin@eam.local"
-            required
-          />
-        </div>
 
         <div v-if="error" class="login__error">
           <span class="login__error-icon">⚠️</span> {{ error }}

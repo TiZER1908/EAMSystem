@@ -3,18 +3,10 @@ import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import IconSettings from '@/assets/icons/spare-parts.svg?component'
 import IconLogout from '@/assets/icons/logout.svg?component'
-import IconNotification from '@/assets/icons/notification.svg?component'
 
 const authStore = useAuthStore()
 
 const isProfileMenuOpen = ref(false)
-
-const notifications = ref([
-  { id: 1, text: 'Новая заявка на ремонт', time: '5 мин назад', unread: true },
-  { id: 2, text: 'Наряд №42 просрочен', time: '1 час назад', unread: true },
-])
-
-const unreadCount = ref(notifications.value.filter((n) => n.unread).length)
 
 function toggleProfileMenu() {
   isProfileMenuOpen.value = !isProfileMenuOpen.value
@@ -36,12 +28,6 @@ function closeProfileMenu() {
     </div>
 
     <div class="header__right">
-      <button class="header__icon-btn" title="Уведомления">
-        <component :is="IconNotification" class="header__icon" />
-        <span v-if="unreadCount > 0" class="header__badge">{{ unreadCount }}</span>
-      </button>
-
-      <!-- Профиль -->
       <div class="header__profile" @click.stop>
         <button class="header__profile-btn" @click="toggleProfileMenu">
           <div class="header__avatar">

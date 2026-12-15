@@ -15,11 +15,9 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(localStorage.getItem('eam_token'))
 
   const isAuthenticated = computed(() => !!token.value)
-  const role = computed(() => user.value?.role || 'REQUESTER')
+  const role = computed(() => user.value?.role || 'USER')
   const isAdmin = computed(() => role.value === 'ADMIN')
-  const isMaster = computed(() => role.value === 'MASTER')
-  const isTechnician = computed(() => role.value === 'TECHNICIAN')
-  const isRequester = computed(() => role.value === 'REQUESTER')
+  const isUser = computed(() => role.value === 'USER')
 
   function setAuth(newToken: string, newUser: User) {
     token.value = newToken
@@ -36,7 +34,7 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('eam_token')
     localStorage.removeItem('eam_user')
 
-    window.location.href = '/login'
+    window.location.href = '/monitoring-ui/login'
   }
 
   return {
@@ -45,9 +43,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     role,
     isAdmin,
-    isMaster,
-    isTechnician,
-    isRequester,
+    isUser,
     setAuth,
     logout,
   }

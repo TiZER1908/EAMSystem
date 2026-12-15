@@ -20,7 +20,7 @@ const form = ref({
   firstName: '',
   middleName: '',
   phone: '',
-  role: 'REQUESTER' as UserRole,
+  role: 'USER' as UserRole,
   password: '',
 })
 
@@ -31,7 +31,6 @@ async function handleSave() {
   error.value = null
   if (
     !form.value.username.trim() ||
-    !form.value.email.trim() ||
     !form.value.lastName.trim() ||
     !form.value.firstName.trim() ||
     !form.value.password.trim()
@@ -79,16 +78,6 @@ async function handleSave() {
                 required
               />
             </div>
-            <div class="form__field">
-              <label class="form__label">Email <span class="req">*</span></label>
-              <input
-                v-model="form.email"
-                type="email"
-                class="form__input"
-                placeholder="user@example.com"
-                required
-              />
-            </div>
           </div>
 
           <div class="form__row">
@@ -107,24 +96,13 @@ async function handleSave() {
               <label class="form__label">Отчество</label>
               <input v-model="form.middleName" type="text" class="form__input" />
             </div>
-            <div class="form__field">
-              <label class="form__label">Телефон</label>
-              <input
-                v-model="form.phone"
-                type="tel"
-                class="form__input"
-                placeholder="+7 (___) ___-__-__"
-              />
-            </div>
           </div>
 
           <div class="form__row">
             <div class="form__field">
               <label class="form__label">Роль <span class="req">*</span></label>
               <select v-model="form.role" class="form__select" required>
-                <option value="REQUESTER">Заявитель</option>
-                <option value="TECHNICIAN">Механик</option>
-                <option value="MASTER">Мастер</option>
+                <option value="USER" selected>Пользователь</option>
                 <option value="ADMIN">Администратор</option>
               </select>
             </div>

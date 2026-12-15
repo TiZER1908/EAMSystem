@@ -79,9 +79,7 @@ function prevPage() {
 function roleLabel(role: UserRole): string {
   const map: Record<UserRole, string> = {
     ADMIN: 'Администратор',
-    MASTER: 'Мастер',
-    TECHNICIAN: 'Механик',
-    REQUESTER: 'Заявитель',
+    USER: 'Пользователь',
   }
   return map[role]
 }
@@ -460,15 +458,7 @@ async function deleteUser(id: number, username: string) {
   background: #fee2e2;
   color: #991b1b;
 }
-.badge--role-master {
-  background: #dbeafe;
-  color: #1e40af;
-}
-.badge--role-technician {
-  background: #fef3c7;
-  color: #92400e;
-}
-.badge--role-requester {
+.badge--role-user {
   background: #f1f5f9;
   color: #64748b;
 }

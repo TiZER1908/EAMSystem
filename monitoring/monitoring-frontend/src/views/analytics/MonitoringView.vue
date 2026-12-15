@@ -11,7 +11,7 @@ import IconPlay from '@/assets/icons/play.svg?component'
 
 const authStore = useAuthStore()
 const role = computed(() => authStore.user?.role)
-const canView = computed(() => role.value === 'ADMIN')
+const canCorrect = computed(() => role.value === 'ADMIN')
 const showEventsModal = ref(false)
 const events = ref<MonitoringEvent[]>([])
 const totalEvents = ref(0)
@@ -67,9 +67,7 @@ async function loadData() {
 }
 
 onMounted(() => {
-  if (canView.value) {
-    loadData()
-  }
+  loadData()
 })
 
 function formatDate(dateStr: string): string {
@@ -151,9 +149,7 @@ async function togglePause(pauseState: boolean) {
 
 <template>
   <div class="monitoring">
-    <div v-if="!canView" class="no-access">У вас нет доступа к разделу мониторинга.</div>
-
-    <template v-else>
+    <div>
       <div class="monitoring__header">
         <div>
           <h1 class="monitoring__title">Мониторинг и коррекция</h1>
@@ -297,7 +293,7 @@ async function togglePause(pauseState: boolean) {
             >
               <div class="status-card__action">
                 <button
-                  v-if="data.cluster.isPaused"
+                  v-if="data.cluster.isPaused && canCorrect"
                   class="btn-icon-only btn-icon-only--success"
                   @click="togglePause(false)"
                   title="Включить автоматический Failover"
@@ -305,7 +301,7 @@ async function togglePause(pauseState: boolean) {
                   <IconPlay class="icon-sm" />
                 </button>
                 <button
-                  v-else
+                  v-if="!data.cluster.isPaused && canCorrect"
                   class="btn-icon-only btn-icon-only--warning"
                   @click="togglePause(true)"
                   title="Приостановить автоматический Failover"
@@ -362,13 +358,14 @@ async function togglePause(pauseState: boolean) {
                   <td>
                     <div class="action-buttons">
                       <button
-                        v-if="node.role === 'Replica'"
+                        v-if="node.role === 'Replica' && canCorrect"
                         class="btn btn--sm btn--outline"
                         @click="switchover(node.name)"
                       >
                         Сделать лидером
                       </button>
                       <button
+                        v-if="canCorrect"
                         class="btn btn--sm btn--danger-outline"
                         @click="restartNode(node.name)"
                       >
@@ -448,7 +445,7 @@ async function togglePause(pauseState: boolean) {
           </div>
         </div>
       </template>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -628,6 +625,7 @@ async function togglePause(pauseState: boolean) {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  margin-top: 12px;
 }
 
 .monitoring__section-title {
@@ -706,6 +704,7 @@ async function togglePause(pauseState: boolean) {
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   overflow: hidden;
+  margin-top: 18px;
 }
 
 .panel__header {
