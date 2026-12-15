@@ -75,9 +75,9 @@ router.beforeEach((to, from, next) => {
   const isAuthenticated = authStore.isAuthenticated
 
   if (to.meta.requiresAuth && !isAuthenticated) {
-    next('/monitoring-ui/login')
-  } else if (to.path === '/monitoring-ui/login' && isAuthenticated) {
-    next('/monitoring-ui')
+    router.push('/login')
+  } else if (to.path === '/login' && isAuthenticated) {
+    router.push('/')
   } else {
     next()
   }

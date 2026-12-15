@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
+import router from '@/router'
 
 const api = axios.create({
   baseURL: '/monitoring-api',
@@ -25,7 +26,7 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('eam_token')
       localStorage.removeItem('eam_user')
-      window.location.href = '/login'
+      router.push('/login')
     }
     return Promise.reject(error)
   },
