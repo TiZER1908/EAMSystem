@@ -2,6 +2,7 @@ package ru.tizer1908.vkr.monitoring_service.controller;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -42,6 +43,7 @@ public class UserController {
 		return userService.getUser(id);
 	}
     
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public UserDto updateUser(@PathVariable Long id, @RequestBody UserDto userDto) {
         return userService.updateUser(id, userDto);
@@ -57,6 +59,7 @@ public class UserController {
     	userService.changePassword(id, password);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT) 
     public void deleteUser(@PathVariable Long id) {

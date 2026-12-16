@@ -1,5 +1,6 @@
 package ru.tizer1908.vkr.monitoring_service.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,6 +18,7 @@ public class AdminController {
 	
 	private final UserService userService;
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping("/users/{id}/change-password")
     public void changePassword(@PathVariable Long id, @RequestBody PasswordDto password) {
     	userService.changePassword(id, password.getNewPassword());
