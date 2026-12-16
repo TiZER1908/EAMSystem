@@ -54,7 +54,7 @@ const routes: RouteRecordRaw[] = [
         path: 'assets',
         name: 'assets',
         component: AssetsListView,
-        meta: { title: 'Активы', roles: ['ADMIN', 'MASTER', 'TECHNICIAN'] },
+        meta: { title: 'Активы', roles: ['ADMIN', 'MASTER', 'TECHNICIAN', 'REQUESTER'] },
       },
       {
         path: 'assets/new',

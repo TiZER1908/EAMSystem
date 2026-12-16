@@ -26,6 +26,14 @@ api.interceptors.response.use(
   (error) => {
     const status = error.response?.status
 
+    if (status === 401 || status === 403) {
+      const currentPath = window.location.pathname
+      const isLoginPage = currentPath.endsWith('/login') || currentPath.includes('/login')
+      if (isLoginPage) {
+        return Promise.reject(error)
+      }
+    }
+
     if (status === 401) {
       localStorage.removeItem('eam_token')
       localStorage.removeItem('eam_user')

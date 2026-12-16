@@ -47,7 +47,7 @@ const allGroups: MenuGroup[] = [
         path: '/assets',
         label: 'Активы',
         icon: IconAssets,
-        roles: ['ADMIN', 'MASTER', 'TECHNICIAN'],
+        roles: ['ADMIN', 'REQUESTER', 'MASTER', 'TECHNICIAN'],
       },
       {
         path: '/requests',

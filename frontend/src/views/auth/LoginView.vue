@@ -123,22 +123,6 @@ async function handleLogin() {
     loading.value = false
   }
 }
-
-function fillDemo(role: string) {
-  if (role === 'ADMIN') {
-    username.value = 'admin'
-    password.value = 'admin'
-  } else if (role === 'MASTER') {
-    username.value = 'master1'
-    password.value = 'master'
-  } else if (role === 'TECHNICIAN') {
-    username.value = 'tech1'
-    password.value = 'tech'
-  } else {
-    username.value = 'user1'
-    password.value = 'user'
-  }
-}
 </script>
 
 <template>
@@ -255,22 +239,6 @@ function fillDemo(role: string) {
             <span v-else>Войти</span>
           </button>
         </form>
-
-        <div class="login__demo">
-          <div class="login__demo-title">Демо-доступы:</div>
-          <div class="login__demo-buttons">
-            <button type="button" class="login__demo-btn" @click="fillDemo('ADMIN')">Админ</button>
-            <button type="button" class="login__demo-btn" @click="fillDemo('MASTER')">
-              Мастер
-            </button>
-            <button type="button" class="login__demo-btn" @click="fillDemo('TECHNICIAN')">
-              Механик
-            </button>
-            <button type="button" class="login__demo-btn" @click="fillDemo('REQUESTER')">
-              Заявитель
-            </button>
-          </div>
-        </div>
       </template>
     </div>
   </div>
