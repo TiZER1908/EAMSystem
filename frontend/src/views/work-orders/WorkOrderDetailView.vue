@@ -51,6 +51,9 @@ const canComplete = computed(
   () => isAssignedTech.value && workOrder.value?.status === 'IN_PROGRESS',
 )
 const canClose = computed(() => isMasterOrAdmin.value && workOrder.value?.status === 'COMPLETED')
+
+const isCompleted = computed(() => workOrder.value?.status === 'COMPLETED')
+const isClose = computed(() => workOrder.value?.status === 'CLOSED')
 //const canReturn = computed(() => isMasterOrAdmin.value && workOrder.value?.status === 'COMPLETED')
 
 const isEditing = ref(false)
@@ -103,11 +106,22 @@ async function saveTaskName(taskId: number, newName: string) {
   }
 }
 
-async function saveSparePartQuantity(wospId: number, quantity: number | null) {
+async function saveSparePartPlannedQuantity(wospId: number, quantity: number | null) {
   if (!workOrder.value || quantity === null) return
 
   try {
-    await workOrderService.updateSparePartQuantity(woId.value, wospId, quantity)
+    await workOrderService.updateSparePartPlannedQuantity(woId.value, wospId, quantity)
+  } catch {
+    alert('Ошибка при сохранении количества запчасти')
+    await loadData()
+  }
+}
+
+async function saveSparePartActualQuantity(wospId: number, quantity: number | null) {
+  if (!workOrder.value || quantity === null) return
+
+  try {
+    await workOrderService.updateSparePartActualQuantity(woId.value, wospId, quantity)
   } catch {
     alert('Ошибка при сохранении количества запчасти')
     await loadData()
@@ -141,7 +155,7 @@ async function addSparePart(sp: SparePartView) {
   try {
     const existing = workOrder.value.spareParts.find((p) => p.sparePartId === sp.id)
     if (existing) {
-      await saveSparePartQuantity(existing.id, (existing.plannedQuantity || 0) + 1)
+      await saveSparePartPlannedQuantity(existing.id, (existing.plannedQuantity || 0) + 1)
     } else {
       await workOrderService.addSparePart(woId.value, sp.id, 1)
     }
@@ -273,12 +287,13 @@ async function handleCancel() {
   }
 }
 
-function toggleTask(taskId: number) {
+async function toggleTask(taskId: number) {
   if (!workOrder.value) return
-  const task = workOrder.value.tasks.find((t) => t.id === taskId)
-  if (task) {
-    task.isCompleted = !task.isCompleted
-    task.completedAt = task.isCompleted ? new Date().toISOString() : null
+  try {
+    await workOrderService.toggleTask(woId.value, taskId)
+  } catch {
+    await loadData()
+    alert('Ошибка при при переключении наряда')
   }
 }
 </script>
@@ -469,7 +484,7 @@ function toggleTask(taskId: number) {
                   @blur="saveTaskName(task.id, task.name)"
                   @keyup.enter="saveTaskName(task.id, task.name)"
                 />
-                <span v-else class="task-name" :class="{ 'task-name--done': task.isCompleted }">
+                <span v-else class="task-name">
                   {{ task.name }}
                 </span>
                 <button v-if="canEdit" class="btn-trash" @click="removeTask(task.id)">
@@ -527,7 +542,13 @@ function toggleTask(taskId: number) {
                 <tr>
                   <th>Запчасть</th>
                   <th>Кол-во (План)</th>
-                  <th v-if="canComplete || workOrder.status === 'IN_PROGRESS'">Кол-во (Факт)</th>
+                  <th
+                    v-if="
+                      isClose || isCompleted || canComplete || workOrder.status === 'IN_PROGRESS'
+                    "
+                  >
+                    Кол-во (Факт)
+                  </th>
                   <th v-if="canEdit"></th>
                 </tr>
               </thead>
@@ -543,18 +564,25 @@ function toggleTask(taskId: number) {
                       min="1"
                       class="form__input"
                       style="width: 70px; padding: 4px 8px"
-                      @blur="saveSparePartQuantity(part.id, part.plannedQuantity)"
-                      @keyup.enter="saveSparePartQuantity(part.id, part.plannedQuantity)"
+                      @blur="saveSparePartPlannedQuantity(part.id, part.plannedQuantity)"
+                      @keyup.enter="saveSparePartPlannedQuantity(part.id, part.plannedQuantity)"
                     />
                   </td>
-                  <td v-if="canComplete || workOrder.status === 'IN_PROGRESS'">
+                  <td
+                    v-if="
+                      isClose || isCompleted || canComplete || workOrder.status === 'IN_PROGRESS'
+                    "
+                  >
+                    <span v-if="isClose || isCompleted">{{ part.actualQuantity }} шт</span>
                     <input
+                      v-if="canComplete || workOrder.status === 'IN_PROGRESS'"
                       v-model.number="part.actualQuantity"
                       type="number"
                       min="0"
                       class="form__input"
                       style="width: 70px; padding: 4px 8px"
-                      placeholder="0"
+                      @blur="saveSparePartActualQuantity(part.id, part.actualQuantity)"
+                      @keyup.enter="saveSparePartActualQuantity(part.id, part.actualQuantity)"
                     />
                   </td>
                   <td v-if="canEdit">

@@ -57,6 +57,18 @@ export const workOrderService = {
     await api.put(`/work-orders/${workOrderId}/tasks/${taskId}`, { name })
   },
 
+  async completeTask(workOrderId: number, taskId: number): Promise<void> {
+    await api.put(`/work-orders/${workOrderId}/tasks/${taskId}/complete`)
+  },
+
+  async cancelTask(workOrderId: number, taskId: number): Promise<void> {
+    await api.put(`/work-orders/${workOrderId}/tasks/${taskId}/cancel`)
+  },
+
+  async toggleTask(workOrderId: number, taskId: number): Promise<void> {
+    await api.put(`/work-orders/${workOrderId}/tasks/${taskId}/toggle`)
+  },
+
   async removeTask(workOrderId: number, taskId: number): Promise<void> {
     await api.delete(`/work-orders/${workOrderId}/tasks/${taskId}`)
   },
@@ -69,12 +81,20 @@ export const workOrderService = {
     await api.post(`/work-orders/${workOrderId}/spare-parts`, { sparePartId, plannedQuantity })
   },
 
-  async updateSparePartQuantity(
+  async updateSparePartPlannedQuantity(
     workOrderId: number,
     wospId: number,
     plannedQuantity: number,
   ): Promise<void> {
-    await api.put(`/work-orders/${workOrderId}/spare-parts/${wospId}`, { plannedQuantity })
+    await api.put(`/work-orders/${workOrderId}/spare-parts/planned/${wospId}`, { plannedQuantity })
+  },
+
+  async updateSparePartActualQuantity(
+    workOrderId: number,
+    wospId: number,
+    actualQuantity: number,
+  ): Promise<void> {
+    await api.put(`/work-orders/${workOrderId}/spare-parts/actual/${wospId}`, { actualQuantity })
   },
 
   async removeSparePart(workOrderId: number, wospId: number): Promise<void> {
