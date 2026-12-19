@@ -20,12 +20,14 @@ public interface WorkOrderService {
 	void deleteWorkOrder(Long id);
 	WorkOrderDto changeStatus(Long id, WorkOrderDto dto);
 	void addSparePart(Long id, WorkOrderSparePartDto workOrderSparePartDto);
-	void updateSparePartQuantity(Long id, Long wospId, WorkOrderSparePartDto workOrderSparePartDto);
+	void updateSparePartPlannedQuantity(Long id, Long wospId, WorkOrderSparePartDto workOrderSparePartDto);
+	void updateSparePartActualQuantity(Long id, Long wospId, WorkOrderSparePartDto workOrderSparePartDto);
 	void removeSparePart(Long id, Long workOrderSparePartId);
 	void addTask(Long id, WorkOrderTaskDto dto);
 	void updateTask(Long id, Long taskId, WorkOrderTaskDto dto);
 	void completeTask(Long id, Long taskId);
 	void cancelTask(Long id, Long taskId);
+	void toggleTask(Long id, Long taskId);
 	void removeTask(Long id, Long taskId);
 
 }

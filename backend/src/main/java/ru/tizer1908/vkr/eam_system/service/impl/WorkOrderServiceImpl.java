@@ -1,6 +1,7 @@
 package ru.tizer1908.vkr.eam_system.service.impl;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import ru.tizer1908.vkr.eam_system.dto.RequestDto;
 import ru.tizer1908.vkr.eam_system.dto.WorkOrderDto;
 import ru.tizer1908.vkr.eam_system.dto.WorkOrderSparePartDto;
 import ru.tizer1908.vkr.eam_system.dto.WorkOrderTaskDto;
@@ -30,6 +32,7 @@ import ru.tizer1908.vkr.eam_system.model.User;
 import ru.tizer1908.vkr.eam_system.model.WorkOrder;
 import ru.tizer1908.vkr.eam_system.model.WorkOrderSparePart;
 import ru.tizer1908.vkr.eam_system.model.WorkOrderTask;
+import ru.tizer1908.vkr.eam_system.model.enums.RequestStatus;
 import ru.tizer1908.vkr.eam_system.model.enums.WorkOrderStatus;
 import ru.tizer1908.vkr.eam_system.repository.AssetRepository;
 import ru.tizer1908.vkr.eam_system.repository.RequestRepository;
@@ -38,6 +41,7 @@ import ru.tizer1908.vkr.eam_system.repository.UserRepository;
 import ru.tizer1908.vkr.eam_system.repository.WorkOrderRepository;
 import ru.tizer1908.vkr.eam_system.repository.WorkOrderSparePartRepository;
 import ru.tizer1908.vkr.eam_system.repository.WorkOrderTaskRepository;
+import ru.tizer1908.vkr.eam_system.service.RequestService;
 import ru.tizer1908.vkr.eam_system.service.WorkOrderService;
 
 @Service 
@@ -51,6 +55,8 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	private final SparePartRepository sparePartRepository;
 	private final WorkOrderSparePartRepository workOrderSparePartRepository;
 	private final WorkOrderTaskRepository workOrderTaskRepository;
+	
+	private final RequestService requestService;
 	
 	@Override
 	@Transactional(readOnly = true)
@@ -89,9 +95,9 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 		WorkOrderDetailViewDto dto = WorkOrderMapper.toDetailViewDto(workOrderRepository.findByIdWithDetails(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден")));
 		
-		List<WorkOrderTaskDto> workOrderTasks = workOrderTaskRepository.findAllByWorkOrderId(id).stream()
-				.map(WorkOrderTaskMapper::toDto).toList();
-		
+		List<WorkOrderTaskDto> workOrderTasks = workOrderTaskRepository.findAllByWorkOrderIdOrderBySortOrderAsc(id).stream()
+				.map(WorkOrderTaskMapper::toDto).toList();;
+				
 		List<WorkOrderSparePartViewDto> workOrderSpareParts = workOrderSparePartRepository.findAllByWorkOrderId(id).stream()
 				.map(WorkOrderSparePartMapper::toViewDto).toList();
 		
@@ -110,6 +116,9 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 			Request request = requestRepository.findById(dto.getRequestId())
 					.orElseThrow(() -> new ResourceNotFoundException("Заявка не найдена"));
 			workOrder.setRequest(request);
+			RequestDto requestDto = new RequestDto();
+			requestDto.setStatus(RequestStatus.ACCEPTED);
+			requestService.updateRequest(request.getId(), requestDto);
 		}
 		else {
 			workOrder.setRequest(null);
@@ -147,7 +156,10 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	public WorkOrderDto updateWorkOrder(Long id, WorkOrderDto dto) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
-		User technician = userRepository.findById(dto.getTechnicianId()).orElse(null);
+		User technician = null;
+		if (dto.getTechnicianId() != null)
+			technician = userRepository.findById(dto.getTechnicianId())
+					.orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден"));
 		workOrder.setTechnician(technician);
 		workOrder.setPlannedStartDate(dto.getPlannedStartDate());
 		workOrder.setPlannedEndDate(dto.getPlannedEndDate());
@@ -178,7 +190,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	
 	@Override
 	@Transactional
-	public void updateSparePartQuantity(Long id, Long wospId, WorkOrderSparePartDto workOrderSparePartDto) {
+	public void updateSparePartPlannedQuantity(Long id, Long wospId, WorkOrderSparePartDto workOrderSparePartDto) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
 		WorkOrderSparePart workOrderSparePart = workOrderSparePartRepository.findById(wospId)
@@ -192,12 +204,42 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	
 	@Override
 	@Transactional
+	public void updateSparePartActualQuantity(Long id, Long wospId, WorkOrderSparePartDto workOrderSparePartDto) {
+		WorkOrder workOrder = workOrderRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
+		WorkOrderSparePart workOrderSparePart = workOrderSparePartRepository.findById(wospId)
+				.orElseThrow(() -> new ResourceNotFoundException("Запчасть в Наряде не найдена"));
+		if (workOrderSparePart.getWorkOrder() != workOrder) {
+			throw new ResourceNotFoundException("Запчасть в Наряде не найдена");
+		}
+		workOrderSparePart.setActualQuantity(workOrderSparePartDto.getActualQuantity());
+		workOrderSparePartRepository.save(workOrderSparePart);
+	}
+	
+	@Override
+	@Transactional
 	public WorkOrderDto changeStatus(Long id, WorkOrderDto dto) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
-		workOrder.setStatus(dto.getStatus());
 		if (dto.getStatus() == WorkOrderStatus.CANCELLED)
 			workOrder.setCancelReason(dto.getCancelReason());
+		else if (workOrder.getStatus() == WorkOrderStatus.ASSIGNED 
+				&& dto.getStatus() == WorkOrderStatus.IN_PROGRESS) {
+			workOrder.setActualStartDate(LocalDateTime.now());
+			RequestDto requestDto = new RequestDto();
+			requestDto.setStatus(RequestStatus.IN_PROGRESS);
+			requestService.updateRequest(workOrder.getRequest().getId(), requestDto);
+		}
+			
+		else if (dto.getStatus() == WorkOrderStatus.CLOSED)
+		{
+			workOrder.setActualEndDate(LocalDateTime.now());
+			RequestDto requestDto = new RequestDto();
+			requestDto.setStatus(RequestStatus.CLOSED);
+			requestService.updateRequest(workOrder.getRequest().getId(), requestDto);
+		}
+			
+		workOrder.setStatus(dto.getStatus());
 		return WorkOrderMapper.toViewDto(workOrderRepository.save(workOrder));
 	}
 	
@@ -215,6 +257,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	}
 
 	@Override
+	@Transactional
 	public void addTask(Long id, WorkOrderTaskDto dto) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
@@ -227,6 +270,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	}
 
 	@Override
+	@Transactional
 	public void updateTask(Long id, Long taskId, WorkOrderTaskDto dto) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
@@ -242,10 +286,11 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	}
 	
 	@Override
+	@Transactional
 	public void completeTask(Long id, Long taskId) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
-		WorkOrderTask wot = workOrderTaskRepository.findById(id)
+		WorkOrderTask wot = workOrderTaskRepository.findById(taskId)
 				.orElseThrow(() -> new ResourceNotFoundException("Задание Наряда не найдено"));
 		
 		if (wot.getWorkOrder() != workOrder) {
@@ -257,10 +302,11 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 	}
 	
 	@Override
+	@Transactional
 	public void cancelTask(Long id, Long taskId) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
-		WorkOrderTask wot = workOrderTaskRepository.findById(id)
+		WorkOrderTask wot = workOrderTaskRepository.findById(taskId)
 				.orElseThrow(() -> new ResourceNotFoundException("Задание Наряда не найдено"));
 		
 		if (wot.getWorkOrder() != workOrder) {
@@ -270,12 +316,35 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 		wot.setCompletedAt(null);
 		workOrderTaskRepository.save(wot);
 	}
+	
+	@Override
+	@Transactional
+	public void toggleTask(Long id, Long taskId) {
+		WorkOrder workOrder = workOrderRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
+		WorkOrderTask wot = workOrderTaskRepository.findById(taskId)
+				.orElseThrow(() -> new ResourceNotFoundException("Задание Наряда не найдено"));
+		
+		if (wot.getWorkOrder() != workOrder) {
+			throw new ResourceNotFoundException("Задание в Наряде не найдено");
+		}
+		if (wot.getIsCompleted() == true) {
+			wot.setIsCompleted(false);
+			wot.setCompletedAt(null);
+		}
+		else {
+			wot.setIsCompleted(true);
+			wot.setCompletedAt(LocalDateTime.now());
+		}
+		workOrderTaskRepository.save(wot);
+	}
 
 	@Override
+	@Transactional
 	public void removeTask(Long id, Long taskId) {
 		WorkOrder workOrder = workOrderRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Наряд не найден"));
-		WorkOrderTask wot = workOrderTaskRepository.findById(id)
+		WorkOrderTask wot = workOrderTaskRepository.findById(taskId)
 				.orElseThrow(() -> new ResourceNotFoundException("Задание Наряда не найдено"));
 		
 		if (wot.getWorkOrder() != workOrder) {

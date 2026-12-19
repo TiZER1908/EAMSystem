@@ -9,5 +9,5 @@ import ru.tizer1908.vkr.eam_system.model.WorkOrderTask;
 
 @Repository
 public interface WorkOrderTaskRepository extends JpaRepository<WorkOrderTask, Long>{
-	List<WorkOrderTask> findAllByWorkOrderId(Long workOrderId);
+	List<WorkOrderTask> findAllByWorkOrderIdOrderBySortOrderAsc(Long workOrderId);
 }

@@ -87,6 +87,11 @@ public class WorkOrderController {
     	workOrderService.cancelTask(id, taskId);
     }
     
+    @PutMapping("/{id}/tasks/{taskId}/toggle")
+    public void toggleTask(@PathVariable Long id, @PathVariable Long taskId) {
+    	workOrderService.toggleTask(id, taskId);
+    }
+    
     @DeleteMapping("/{id}/tasks/{taskId}")
     @ResponseStatus(HttpStatus.NO_CONTENT) 
     public void removeTask(@PathVariable Long id, @PathVariable Long taskId) {
@@ -99,11 +104,18 @@ public class WorkOrderController {
     	workOrderService.addSparePart(id, workOrderSparePartDto);
     }
     
-    @PutMapping("/{id}/spare-parts/{wospId}")
-    public void updateSparePart(@PathVariable Long id, 
+    @PutMapping("/{id}/spare-parts/planned/{wospId}")
+    public void updateSparePartPlannedQuantity(@PathVariable Long id, 
     		@PathVariable Long wospId, 
     		@RequestBody WorkOrderSparePartDto workOrderSparePartDto) {
-    	workOrderService.updateSparePartQuantity(id, wospId, workOrderSparePartDto);
+    	workOrderService.updateSparePartPlannedQuantity(id, wospId, workOrderSparePartDto);
+    }
+    
+    @PutMapping("/{id}/spare-parts/actual/{wospId}")
+    public void updateSparePartActualQuantity(@PathVariable Long id, 
+    		@PathVariable Long wospId, 
+    		@RequestBody WorkOrderSparePartDto workOrderSparePartDto) {
+    	workOrderService.updateSparePartActualQuantity(id, wospId, workOrderSparePartDto);
     }
     
     @DeleteMapping("/{id}/spare-parts/{wospId}")
