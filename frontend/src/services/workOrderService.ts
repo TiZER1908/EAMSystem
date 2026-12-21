@@ -53,8 +53,13 @@ export const workOrderService = {
     await api.post(`/work-orders/${workOrderId}/tasks`, { name, sortOrder })
   },
 
-  async updateTask(workOrderId: number, taskId: number, name: string): Promise<void> {
-    await api.put(`/work-orders/${workOrderId}/tasks/${taskId}`, { name })
+  async updateTask(
+    workOrderId: number,
+    taskId: number,
+    name: string,
+    volume: string | null,
+  ): Promise<void> {
+    await api.put(`/work-orders/${workOrderId}/tasks/${taskId}`, { name, volume })
   },
 
   async completeTask(workOrderId: number, taskId: number): Promise<void> {

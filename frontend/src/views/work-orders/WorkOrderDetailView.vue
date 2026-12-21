@@ -99,7 +99,7 @@ function selectTech(t: UserShort) {
 async function saveTaskName(taskId: number, newName: string) {
   if (!workOrder.value || !newName.trim()) return
   try {
-    await workOrderService.updateTask(woId.value, taskId, newName)
+    await workOrderService.updateTask(woId.value, taskId, newName, null)
   } catch {
     alert('Ошибка при сохранении названия задачи')
     await loadData()
@@ -289,12 +289,62 @@ async function handleCancel() {
 
 async function toggleTask(taskId: number) {
   if (!workOrder.value) return
+  const task = workOrder.value.tasks.find((t) => t.id === taskId)
+  if (!task) return
+  task.isCompleted = !task.isCompleted
+  task.completedAt = task.isCompleted ? new Date().toISOString() : null
   try {
     await workOrderService.toggleTask(woId.value, taskId)
   } catch {
     await loadData()
     alert('Ошибка при при переключении наряда')
   }
+}
+
+const draggedIndex = ref<number | null>(null)
+
+function onDragStart(index: number) {
+  if (!canEdit.value) return
+  draggedIndex.value = index
+}
+
+function onDragOver() {
+  if (!canEdit.value) return
+}
+
+function onDrop(index: number) {
+  if (!canEdit.value) return
+  if (draggedIndex.value === null || draggedIndex.value === index) return
+
+  const tasks = workOrder.value!.tasks
+  const [moved] = tasks.splice(draggedIndex.value, 1)
+  if (!moved) return
+  tasks.splice(index, 0, moved)
+
+  tasks.forEach((t, i) => {
+    t.sortOrder = i
+  })
+
+  draggedIndex.value = null
+}
+
+function onDragEnd() {
+  draggedIndex.value = null
+}
+
+async function saveTaskVolume(taskId: number, volume: string | null) {
+  if (!workOrder.value || !canEdit.value) return
+  try {
+    const task = workOrder.value.tasks.find((t) => t.id === taskId)
+    if (!task) return
+    await workOrderService.updateTask(woId.value, taskId, task.name, volume)
+  } catch {
+    alert('Ошибка при сохранении объёма задачи')
+  }
+}
+
+function openCommentForTask(task: { id: number; name: string }) {
+  alert(`Комментарий к задаче: ${task.name} (будет реализовано позже)`)
 }
 </script>
 
@@ -467,30 +517,75 @@ async function toggleTask(taskId: number) {
               </button>
             </div>
             <div class="tasks-list">
-              <div v-for="task in workOrder.tasks" :key="task.id" class="task-item">
-                <input
-                  type="checkbox"
-                  :disabled="!canComplete && workOrder.status !== 'IN_PROGRESS'"
-                  :checked="task.isCompleted"
-                  @change="toggleTask(task.id)"
-                  class="task-checkbox"
-                />
-                <input
+              <div
+                v-for="(task, index) in workOrder.tasks"
+                :key="task.id"
+                class="task-card"
+                :class="{ 'task-card--done': task.isCompleted }"
+                :draggable="canEdit"
+                @dragstart="canEdit && onDragStart(index)"
+                @dragover.prevent="canEdit && onDragOver()"
+                @drop="canEdit && onDrop(index)"
+                @dragend="onDragEnd"
+              >
+                <div
                   v-if="canEdit"
-                  v-model="task.name"
-                  type="text"
-                  class="form__input"
-                  style="flex: 1; padding: 6px 10px"
-                  @blur="saveTaskName(task.id, task.name)"
-                  @keyup.enter="saveTaskName(task.id, task.name)"
-                />
-                <span v-else class="task-name">
-                  {{ task.name }}
-                </span>
-                <button v-if="canEdit" class="btn-trash" @click="removeTask(task.id)">
+                  class="task-card__drag-handle"
+                  title="Перетащите для изменения порядка"
+                >
+                  ⋮⋮
+                </div>
+
+                <label class="task-card__checkbox-wrapper">
+                  <input
+                    type="checkbox"
+                    :disabled="!canComplete && workOrder.status !== 'IN_PROGRESS'"
+                    :checked="task.isCompleted"
+                    @change="toggleTask(task.id)"
+                    class="task-card__checkbox"
+                  />
+                  <span class="task-card__checkbox-custom"></span>
+                </label>
+
+                <div class="task-card__content">
+                  <template v-if="canEdit">
+                    <input
+                      v-model="task.name"
+                      type="text"
+                      class="task-card__input"
+                      placeholder="Название работы"
+                      @blur="saveTaskName(task.id, task.name)"
+                      @keyup.enter="saveTaskName(task.id, task.name)"
+                    />
+                    <input
+                      v-model="task.volume"
+                      type="text"
+                      class="task-card__input task-card__input--volume"
+                      placeholder="Объём"
+                      @blur="saveTaskVolume(task.id, task.volume)"
+                      @keyup.enter="saveTaskVolume(task.id, task.volume)"
+                    />
+                  </template>
+                  <template v-else>
+                    <span class="task-card__name">{{ task.name }}</span>
+                    <span v-if="task.volume" class="task-card__volume">{{ task.volume }}</span>
+                  </template>
+                </div>
+
+                <button
+                  type="button"
+                  class="task-card__comment-btn"
+                  title="Комментарий к задаче"
+                  @click="openCommentForTask(task)"
+                >
+                  <IconAlert class="icon-sm" />
+                </button>
+
+                <button v-if="canEdit" type="button" class="btn-trash" @click="removeTask(task.id)">
                   <IconTrash class="icon-sm" />
                 </button>
               </div>
+
               <div
                 v-if="!workOrder.tasks || workOrder.tasks.length === 0"
                 class="text-muted"
@@ -581,6 +676,7 @@ async function toggleTask(taskId: number) {
                       min="0"
                       class="form__input"
                       style="width: 70px; padding: 4px 8px"
+                      placeholder="0"
                       @blur="saveSparePartActualQuantity(part.id, part.actualQuantity)"
                       @keyup.enter="saveSparePartActualQuantity(part.id, part.actualQuantity)"
                     />
@@ -863,29 +959,158 @@ async function toggleTask(taskId: number) {
 .tasks-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
-.task-item {
+
+.task-card {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  cursor: grab;
 }
-.task-checkbox {
-  width: 16px;
-  height: 16px;
-  accent-color: #3b82f6;
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.task-card--done {
+  background: #f0fdf4;
+  border-color: #a7f3d0;
+}
+
+.task-card__drag-handle {
+  font-size: 16px;
+  color: #94a3b8;
+  cursor: grab;
+  user-select: none;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.task-card__checkbox-wrapper {
+  display: flex;
+  align-items: center;
   cursor: pointer;
+  position: relative;
 }
-.task-checkbox:disabled {
+
+.task-card__checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.task-card__checkbox-custom {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  font-size: 14px;
+  color: transparent;
+}
+
+.task-card__checkbox:checked + .task-card__checkbox-custom {
+  background: #10b981;
+  border-color: #10b981;
+  color: #fff;
+}
+
+.task-card__checkbox:checked + .task-card__checkbox-custom::after {
+  content: '✓';
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.task-card__checkbox:disabled + .task-card__checkbox-custom {
+  opacity: 0.6;
   cursor: not-allowed;
 }
-.task-name {
-  font-size: 14px;
-  color: #334155;
+
+.task-card__content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
-.task-name--done {
-  text-decoration: line-through;
-  color: #94a3b8;
+
+.task-card__name {
+  font-size: 14px;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.task-card__volume {
+  font-size: 12px;
+  color: #64748b;
+  background: #e2e8f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.task-card__input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #1e293b;
+  background: #fff;
+  font-family: inherit;
+}
+
+.task-card__input:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+.task-card__comment-btn {
+  background: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.task-card__comment-btn:hover {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
+
+.btn-trash {
+  background: none;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
 }
 
 .mini-table {
@@ -910,22 +1135,6 @@ async function toggleTask(taskId: number) {
 }
 .mini-table tbody tr:last-child td {
   border-bottom: none;
-}
-
-.btn-trash {
-  background: none;
-  border: none;
-  color: #ef4444;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s;
-}
-.btn-trash:hover {
-  background: #fef2f2;
 }
 
 .badge {
